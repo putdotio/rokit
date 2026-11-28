@@ -33,6 +33,7 @@ type SceneGraphPollState = {
 
 const defaultPollIntervalMs = 500;
 
+// SAFETY: Roku OS 11 can freeze and reboot when /query/sgnodes/all dumps the tree mid-build; app-ui and single-node queries skip that dump.
 const sceneGraphPaths: Record<SceneGraphSource, string> = {
   "app-ui": "/query/app-ui",
   sgnodes: "/query/sgnodes/all",

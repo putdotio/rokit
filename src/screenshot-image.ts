@@ -35,6 +35,7 @@ function validatePng(image: Buffer): void {
   const width = image.readUInt32BE(16);
   const height = image.readUInt32BE(20);
 
+  // SAFETY: pngjs keeps a Buffer per scanline, so cap each dimension as well as the pixel count.
   if (width === 0 || height === 0 || width > 8192 || height > 8192 || width * height > maxPixels) {
     throw new Error("PNG screenshot exceeds supported dimensions");
   }
@@ -119,6 +120,7 @@ function validatePng(image: Buffer): void {
     }
   }
 
+  // SAFETY: pngjs's interlaced sync decoder has no inflate limit; bound and checksum the whole zlib stream before decoding.
   const inflated = inflateSync(compressed.subarray(0, compressedLength), {
     maxOutputLength: expectedBytes,
   });

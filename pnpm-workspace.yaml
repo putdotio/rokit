@@ -16,8 +16,6 @@ allowBuilds:
   protobufjs: false
   sharp: false
 minimumReleaseAgeExclude:
-  # Exact versions or `pkg@v1 || v2` unions only; `pkg@^range` is rejected by design.
-  - "@uinaf/skillcheck@0.4.0"
   - "@uinaf/oxlint-config"
   - "@uinaf/oxlint-plugin-no-comments"
 catalog:
