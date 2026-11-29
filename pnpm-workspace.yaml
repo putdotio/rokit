@@ -16,8 +16,8 @@ allowBuilds:
   protobufjs: false
   sharp: false
 minimumReleaseAgeExclude:
-  - "@uinaf/oxlint-config"
-  - "@uinaf/oxlint-plugin-no-comments"
+  - "@putdotio/*"
+  - "@uinaf/*"
 catalog:
   "@vitest/coverage-v8": 5.1.1
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
