@@ -69,7 +69,7 @@ export const querySceneGraphEffect = Effect.fn("querySceneGraph")(function* (
       lastMissingAppNode = complete && !hasAppNode;
     } else {
       if (isPermanentEcpFailure(result.error)) {
-        return yield* failRokit(`SceneGraph query failed: ${result.error.message}`);
+        return yield* result.error;
       }
 
       lastError = result.error.message;

@@ -67,8 +67,9 @@ printf '{"command":"press","keys":["Back"]}' | pnpm exec rokit --input-json -
 - Waits poll inside one timeout budget. On expiry they report the last
   completed observation and reject late success. An ECP 4xx response other
   than 408 or 429 fails the wait at once, and stops `press --until-node`.
-- `launch` fails when the device is unreachable. A dropped connection after
-  the request is sent still counts as sent.
+- `launch` fails at once when the connection is refused or the host is
+  unreachable. A timeout or dropped connection counts as sent, and the
+  active-app wait then decides.
 - Bounded navigation: `press Down --until-node videoPlayerScreen --until-state visible --max 8`.
 - `--dry-run` validates a mutating command without touching the device or files.
 - Output paths must stay inside the current directory.

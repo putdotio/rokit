@@ -48,6 +48,17 @@ describe("ECP failure handling", () => {
     await expect(launchApp(context, "dev")).resolves.toMatchObject({ id: "dev" });
   });
 
+  it("treats a launch timeout as sent and confirms the active app", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new DOMException("timed out", "TimeoutError"))
+      .mockResolvedValueOnce(new Response(activeAppXml));
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(launchApp(context, "dev")).resolves.toMatchObject({ id: "dev" });
+  });
+
   it("stops waiting on client errors that never clear", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
@@ -68,7 +79,7 @@ describe("ECP failure handling", () => {
       waitForSceneGraphAssertion(context, "title visible", () => {}, { timeoutMs: 30_000 }),
     ).rejects.toThrow("GET /query/sgnodes/all returned HTTP 404");
     await expect(querySceneGraph(context, { attempts: 5, retryDelayMs: 10_000 })).rejects.toThrow(
-      "SceneGraph query failed: GET /query/sgnodes/all returned HTTP 404",
+      "GET /query/sgnodes/all returned HTTP 404",
     );
     expect(fetchMock).toHaveBeenCalledTimes(5);
   });
