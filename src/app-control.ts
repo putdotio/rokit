@@ -34,7 +34,7 @@ export const queryActiveApp = async (context: RokuContext): Promise<ActiveApp> =
 export const waitForActiveAppEffect = Effect.fn("waitForActiveApp")(function* (
   context: RokuContext,
   appId: string,
-  timeoutMs = 10_000,
+  timeoutMs: number = 10_000,
 ) {
   const initialState: ActiveAppPollState = {};
 

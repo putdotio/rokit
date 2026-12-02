@@ -12,7 +12,7 @@ export type DiscoveredRokuDevice = {
 };
 
 export const discoverRokuDevicesEffect = Effect.fn("discoverRokuDevices")(function* (
-  timeoutMs = 3000,
+  timeoutMs: number = 3000,
 ) {
   const safeTimeoutMs = yield* validateDiscoveryTimeoutEffect(timeoutMs);
 
@@ -38,9 +38,7 @@ const validateDiscoveryTimeoutEffect = Effect.fn("validateDiscoveryTimeout")(fun
   timeoutMs: number,
 ) {
   if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) {
-    return yield* Effect.fail(
-      new InvalidInput({ message: `Invalid discovery timeout: ${timeoutMs}` }),
-    );
+    return yield* new InvalidInput({ message: `Invalid discovery timeout: ${timeoutMs}` });
   }
 
   return timeoutMs;

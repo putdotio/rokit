@@ -45,8 +45,8 @@ export const OutputGlobal = GlobalFlag.Setting("output")({
   ),
 });
 
-export const readCliOptions: () => Effect.Effect<CliOptions, never, RokitGlobalFlagContext> =
-  Effect.fn("readCliOptions")(function* () {
+export const readCliOptions: Effect.Effect<CliOptions, never, RokitGlobalFlagContext> = Effect.gen(
+  function* () {
     const dryRun = yield* DryRunGlobal;
     const fieldMask = optionToUndefined(yield* FieldsGlobal);
     const inputJson = optionToUndefined(yield* InputJsonGlobal);
@@ -60,7 +60,8 @@ export const readCliOptions: () => Effect.Effect<CliOptions, never, RokitGlobalF
       inputJson,
       outputMode: output ?? inferredOutputMode({ fields, inputJson, json }),
     };
-  });
+  },
+).pipe(Effect.withSpan("readCliOptions"));
 
 export const inferErrorOutputMode = (argv: ReadonlyArray<string>): OutputMode => {
   if (hasLongFlag(argv, "json")) {

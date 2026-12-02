@@ -139,7 +139,7 @@ export const waitForSceneGraphNodeEffect = Effect.fn("waitForSceneGraphNode")(fu
   context: RokuContext,
   nodeName: string,
   expectation: NodeExpectation,
-  timeoutMs = 30_000,
+  timeoutMs: number = 30_000,
 ) {
   const initialState: SceneGraphPollState = {};
 

@@ -44,7 +44,7 @@
   },
   "scripts": {
     "build": "vp pack src/index.ts src/rokit.ts --dts",
-    "check": "vp check .",
+    "check": "effect-tsgo vp check .",
     "clean": "rm -rf .turbo coverage dist",
     "coverage": "vp test run --coverage",
     "hooks:install": "git config core.hooksPath .git-hooks",
@@ -54,8 +54,8 @@
     "skills:lint": "skillcheck lint",
     "smoke": "vp pack src/index.ts src/rokit.ts --dts && node dist/rokit.mjs --version && node dist/rokit.mjs --help >/dev/null",
     "test": "vp pack src/index.ts src/rokit.ts --dts && vp test run",
-    "typecheck": "tsc --noEmit",
-    "verify": "vp check . && skillcheck lint && tsc --noEmit && vp pack src/index.ts src/rokit.ts --dts && node dist/rokit.mjs --version && node dist/rokit.mjs --help >/dev/null && vp test run --coverage && npm pack --dry-run"
+    "typecheck": "effect-tsgo tsc --noEmit",
+    "verify": "effect-tsgo vp check . && skillcheck lint && vp pack src/index.ts src/rokit.ts --dts && node dist/rokit.mjs --version && node dist/rokit.mjs --help >/dev/null && vp test run --coverage && npm pack --dry-run"
   },
   "dependencies": {
     "@effect/platform-node": "4.2.0",
@@ -66,6 +66,7 @@
     "roku-deploy": "3.18.4"
   },
   "devDependencies": {
+    "@effect/tsgo": "0.74.1",
     "@effect/vitest": "4.2.0",
     "@types/node": "^26.6.11",
     "@types/pngjs": "6.0.5",

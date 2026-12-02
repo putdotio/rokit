@@ -15,9 +15,7 @@ export const resolveInputJsonSource: (
     const path = source.slice(1);
 
     if (path.length === 0) {
-      return yield* Effect.fail(
-        new InvalidInput({ message: "--input-json @file requires a file path" }),
-      );
+      return yield* new InvalidInput({ message: "--input-json @file requires a file path" });
     }
 
     const fileSystem = yield* FileSystem.FileSystem;

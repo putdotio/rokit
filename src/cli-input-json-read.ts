@@ -213,9 +213,9 @@ export const readNodeExpectationEffect: (
     const expectation = record.expectation;
 
     const decoded = yield* Schema.decodeUnknownEffect(NodeExpectationSchema)(expectation).pipe(
-      Effect.matchEffect({
-        onFailure: () => Effect.succeed<NodeExpectationFromSchema | undefined>(undefined),
-        onSuccess: (value) => Effect.succeed<NodeExpectationFromSchema | undefined>(value),
+      Effect.match({
+        onFailure: (): NodeExpectationFromSchema | undefined => undefined,
+        onSuccess: (value): NodeExpectationFromSchema | undefined => value,
       }),
     );
 
@@ -270,9 +270,9 @@ const readStringMapRecordEffect: (
   "readInputJsonStringMapRecord",
 )(function* (value, key) {
   const decoded = yield* Schema.decodeUnknownEffect(StringMap)(value).pipe(
-    Effect.matchEffect({
-      onFailure: () => Effect.succeed<Readonly<Record<string, string>> | undefined>(undefined),
-      onSuccess: (record) => Effect.succeed<Readonly<Record<string, string>> | undefined>(record),
+    Effect.match({
+      onFailure: (): Readonly<Record<string, string>> | undefined => undefined,
+      onSuccess: (record): Readonly<Record<string, string>> | undefined => record,
     }),
   );
 
@@ -297,9 +297,9 @@ const readNodeConditionEffect: (
 ) => Effect.Effect<NodeCondition, InvalidInput> = Effect.fn("readInputJsonNodeCondition")(
   function* (value, key) {
     const decoded = yield* Schema.decodeUnknownEffect(NodeConditionSchema)(value).pipe(
-      Effect.matchEffect({
-        onFailure: () => Effect.succeed<NodeConditionFromSchema | undefined>(undefined),
-        onSuccess: (condition) => Effect.succeed<NodeConditionFromSchema | undefined>(condition),
+      Effect.match({
+        onFailure: (): NodeConditionFromSchema | undefined => undefined,
+        onSuccess: (condition): NodeConditionFromSchema | undefined => condition,
       }),
     );
 

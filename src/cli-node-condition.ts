@@ -4,7 +4,7 @@ import { optionToUndefined } from "./cli-argument.js";
 import type { NodeCondition } from "./cli-types.js";
 import { InvalidInput, normalizeError } from "./errors.js";
 import type { RokitError } from "./errors.js";
-import { makeNodeCondition } from "./node-condition.js";
+import { buildNodeCondition } from "./node-condition.js";
 import type { NodeConditionState } from "./node-condition.js";
 
 export type NodeConditionCliInput = {
@@ -30,7 +30,12 @@ export const nodeConditionFromCliInputEffect: (
   nodeName,
   value,
 }) {
-  return yield* makeNodeConditionEffect(commandName, nodeName, condition, optionToUndefined(value));
+  return yield* buildNodeConditionEffect(
+    commandName,
+    nodeName,
+    condition,
+    optionToUndefined(value),
+  );
 });
 
 export const optionalNodeConditionFromCliInputEffect: (
@@ -45,15 +50,13 @@ export const optionalNodeConditionFromCliInputEffect: (
 
   if (parsedNodeName === undefined) {
     if (parsedState !== undefined || parsedValue !== undefined || parsedTimeoutMs !== undefined) {
-      return yield* Effect.fail(
-        new InvalidInput({ message: `usage: rokit ${commandName} <node-name>` }),
-      );
+      return yield* new InvalidInput({ message: `usage: rokit ${commandName} <node-name>` });
     }
 
     return undefined;
   }
 
-  return yield* makeNodeConditionEffect(
+  return yield* buildNodeConditionEffect(
     commandName,
     parsedNodeName,
     parsedState ?? "visible",
@@ -66,13 +69,13 @@ export const optionalNodeConditionFromCliInputEffect: (
   );
 });
 
-const makeNodeConditionEffect = (
+const buildNodeConditionEffect = (
   commandName: string,
   nodeName: string,
   condition: NodeConditionState,
   value: string | undefined,
 ): Effect.Effect<NodeCondition, RokitError> =>
   Effect.try({
-    try: () => makeNodeCondition(commandName, nodeName, condition, value),
+    try: () => buildNodeCondition(commandName, nodeName, condition, value),
     catch: normalizeError,
   });

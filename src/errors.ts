@@ -1,39 +1,48 @@
 import { Schema } from "effect";
 
-export class InvalidInput extends Schema.TaggedError<InvalidInput>()("InvalidInput", {
+export class InvalidInput extends Schema.TaggedError<
+  InvalidInput,
+  { readonly brand: unique symbol }
+>()("InvalidInput", {
   message: Schema.String,
 }) {}
 
-export class MissingTarget extends Schema.TaggedError<MissingTarget>()("MissingTarget", {}) {
+export class MissingTarget extends Schema.TaggedError<
+  MissingTarget,
+  { readonly brand: unique symbol }
+>()("MissingTarget", {}) {
   override get message(): string {
     return "ROKIT_TARGET is not set";
   }
 }
 
-export class MissingPassword extends Schema.TaggedError<MissingPassword>()("MissingPassword", {}) {
+export class MissingPassword extends Schema.TaggedError<
+  MissingPassword,
+  { readonly brand: unique symbol }
+>()("MissingPassword", {}) {
   override get message(): string {
     return "ROKIT_PASSWORD is not set";
   }
 }
 
-export class DebugPortUnavailable extends Schema.TaggedError<DebugPortUnavailable>()(
-  "DebugPortUnavailable",
-  {
-    detail: Schema.String,
-    port: Schema.Number,
-  },
-) {
+export class DebugPortUnavailable extends Schema.TaggedError<
+  DebugPortUnavailable,
+  { readonly brand: unique symbol }
+>()("DebugPortUnavailable", {
+  detail: Schema.String,
+  port: Schema.Finite,
+}) {
   override get message(): string {
     return `Roku debug port ${this.port} unavailable: ${this.detail}`;
   }
 }
 
-export class UnexpectedRokitFailure extends Schema.TaggedError<UnexpectedRokitFailure>()(
-  "UnexpectedRokitFailure",
-  {
-    message: Schema.String,
-  },
-) {}
+export class UnexpectedRokitFailure extends Schema.TaggedError<
+  UnexpectedRokitFailure,
+  { readonly brand: unique symbol }
+>()("UnexpectedRokitFailure", {
+  message: Schema.String,
+}) {}
 
 export type RokitError =
   | DebugPortUnavailable
@@ -54,9 +63,12 @@ export const normalizeError = (error: unknown): RokitError => {
   });
 };
 
-const isRokitError = (error: unknown): error is RokitError =>
-  error instanceof DebugPortUnavailable ||
-  error instanceof InvalidInput ||
-  error instanceof MissingPassword ||
-  error instanceof MissingTarget ||
-  error instanceof UnexpectedRokitFailure;
+const isRokitError = Schema.is(
+  Schema.Union([
+    DebugPortUnavailable,
+    InvalidInput,
+    MissingPassword,
+    MissingTarget,
+    UnexpectedRokitFailure,
+  ]),
+);

@@ -51,9 +51,9 @@ export const runCommandEffect: (
     const data = describeCli(command.commandName);
 
     if (data === undefined) {
-      return yield* Effect.fail(
-        new InvalidInput({ message: `Unknown described command: ${command.commandName ?? ""}` }),
-      );
+      return yield* new InvalidInput({
+        message: `Unknown described command: ${command.commandName ?? ""}`,
+      });
     }
 
     return { command: command.name, data, status: "ok" };
@@ -320,7 +320,7 @@ export const runCommandEffect: (
     return { command: command.name, data: { message }, message, status: "ok" };
   }
 
-  return yield* Effect.fail(new InvalidInput({ message: "unsupported command" }));
+  return yield* new InvalidInput({ message: "unsupported command" });
 });
 
 export const runCommand = async (

@@ -18,26 +18,26 @@ type InstallerSubmitValue = "Delete" | "Install" | "Replace";
 
 const nodeInstallerLayer = Layer.merge(NodeFileSystem.layer, NodePath.layer);
 
-class RokuInstallerTransportError extends Schema.TaggedError<RokuInstallerTransportError>()(
-  "RokuInstallerTransportError",
-  {
-    action: Schema.String,
-    detail: Schema.String,
-  },
-) {
+class RokuInstallerTransportError extends Schema.TaggedError<
+  RokuInstallerTransportError,
+  { readonly brand: unique symbol }
+>()("RokuInstallerTransportError", {
+  action: Schema.String,
+  detail: Schema.String,
+}) {
   override get message(): string {
     return `Roku installer ${this.action} request failed: ${this.detail}`;
   }
 }
 
-class RokuInstallerHttpError extends Schema.TaggedError<RokuInstallerHttpError>()(
-  "RokuInstallerHttpError",
-  {
-    action: Schema.String,
-    detail: Schema.String,
-    status: Schema.Number,
-  },
-) {
+class RokuInstallerHttpError extends Schema.TaggedError<
+  RokuInstallerHttpError,
+  { readonly brand: unique symbol }
+>()("RokuInstallerHttpError", {
+  action: Schema.String,
+  detail: Schema.String,
+  status: Schema.Finite,
+}) {
   override get message(): string {
     return `Roku installer ${this.action} failed with HTTP ${this.status}: ${this.detail}`;
   }
@@ -93,13 +93,11 @@ export const deleteInstalledChannelEffect: (
     return message;
   }
 
-  return yield* Effect.fail(
-    new RokuInstallerHttpError({
-      action: "delete",
-      detail: message,
-      status: 200,
-    }),
-  );
+  return yield* new RokuInstallerHttpError({
+    action: "delete",
+    detail: message,
+    status: 200,
+  });
 });
 
 export const installPackage = async (
@@ -155,13 +153,11 @@ const postInstallerForm = Effect.fn("postInstallerForm")(function* (
   const message = readInstallerMessage(responseBody);
 
   if (!response.ok) {
-    return yield* Effect.fail(
-      new RokuInstallerHttpError({
-        action,
-        detail: message === "OK" ? fallbackHttpDetail(responseBody, response.statusText) : message,
-        status: response.status,
-      }),
-    );
+    return yield* new RokuInstallerHttpError({
+      action,
+      detail: message === "OK" ? fallbackHttpDetail(responseBody, response.statusText) : message,
+      status: response.status,
+    });
   }
 
   return message;
@@ -188,12 +184,10 @@ const readDigestChallenge = Effect.fn("readDigestChallenge")(function* (
   const challenge = parseDigestChallenge(response.headers.get("www-authenticate"));
 
   if (challenge === undefined) {
-    return yield* Effect.fail(
-      new RokuInstallerTransportError({
-        action,
-        detail: "Roku developer installer did not provide a Digest auth challenge",
-      }),
-    );
+    return yield* new RokuInstallerTransportError({
+      action,
+      detail: "Roku developer installer did not provide a Digest auth challenge",
+    });
   }
 
   return challenge;
@@ -226,13 +220,11 @@ const postValidatedInstallPackage = Effect.fn("postValidatedInstallPackage")(fun
     return normalizeInstallSuccessMessage(message);
   }
 
-  return yield* Effect.fail(
-    new RokuInstallerHttpError({
-      action: "install",
-      detail: message,
-      status: 200,
-    }),
-  );
+  return yield* new RokuInstallerHttpError({
+    action: "install",
+    detail: message,
+    status: 200,
+  });
 });
 
 const installerUrl = (context: RokuContext): URL =>
