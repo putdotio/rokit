@@ -122,10 +122,12 @@ describe("ECP failure handling", () => {
       vi.fn<typeof fetch>().mockImplementation(async () => new Response("", { status: 503 })),
     );
 
-    const failure = waitForActiveApp(context, "dev", 0);
+    const failure = waitForActiveApp(context, "dev", 50);
 
     await expect(failure).rejects.toBeInstanceOf(WaitTimeout);
-    await expect(failure).rejects.toThrow("expected active app dev, got unknown");
+    await expect(failure).rejects.toThrow(
+      "expected active app dev, got unknown; last ECP error: GET /query/active-app returned HTTP 503",
+    );
   });
 
   it("keeps waiting through server errors and rate limits", async () => {
