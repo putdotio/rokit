@@ -21,6 +21,18 @@ export const loadLocalEnv = () => {
   }
 };
 
+const rokitEnvNames = [
+  "ROKIT_PASSWORD",
+  "ROKIT_TARGET",
+  "ROKIT_TIMEOUT_MS",
+  "ROKIT_USERNAME",
+  "ROKU_DEV_PASSWORD",
+  "ROKU_DEV_TARGET",
+] as const;
+
+const readRokitEnvRecord = (): Record<string, string | undefined> =>
+  Object.fromEntries(rokitEnvNames.map((name) => [name, process.env[name]]));
+
 const optionalString = (name: string): Config.Config<string | undefined> =>
   Config.String(name).pipe(Config.option, Config.map(Option.getOrUndefined));
 
@@ -45,7 +57,7 @@ export const loadEnvEffect: Effect.Effect<RokitEnv, InvalidInput> = Effect.gen(f
   const env = yield* rokitEnvConfig.pipe(
     Effect.provideService(
       ConfigProvider.ConfigProvider,
-      ConfigProvider.fromEnvRecord({ ...process.env }, { preserveEmptyStrings: true }),
+      ConfigProvider.fromEnvRecord(readRokitEnvRecord(), { preserveEmptyStrings: true }),
     ),
     Effect.mapError((error) => new InvalidInput({ message: error.message })),
   );
