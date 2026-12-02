@@ -19,7 +19,7 @@ export type {
 
 export { ecpPort, fetchEcpTextEffect, postEcpEffect } from "./ecp.js";
 
-export type { EcpError } from "./ecp.js";
+export type { EcpError } from "./errors.js";
 
 export {
   collectSnapshot,

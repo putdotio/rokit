@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Predicate, Schema } from "effect";
 
 export class InvalidInput extends Schema.TaggedError<
   InvalidInput,
@@ -44,8 +44,52 @@ export class UnexpectedRokitFailure extends Schema.TaggedError<
   message: Schema.String,
 }) {}
 
+export class EcpTransportError extends Schema.TaggedError<
+  EcpTransportError,
+  { readonly brand: unique symbol }
+>()("EcpTransportError", {
+  cause: Schema.Defect(),
+  detail: Schema.String,
+  method: Schema.String,
+  path: Schema.String,
+}) {
+  override get message(): string {
+    return `${this.method} ${this.path} failed: ${this.detail}`;
+  }
+}
+
+export class EcpHttpError extends Schema.TaggedError<
+  EcpHttpError,
+  { readonly brand: unique symbol }
+>()("EcpHttpError", {
+  method: Schema.String,
+  path: Schema.String,
+  status: Schema.Finite,
+}) {
+  override get message(): string {
+    return `${this.method} ${this.path} returned HTTP ${this.status}`;
+  }
+}
+
+export class EcpPathError extends Schema.TaggedError<
+  EcpPathError,
+  { readonly brand: unique symbol }
+>()("EcpPathError", {
+  detail: Schema.String,
+  path: Schema.String,
+}) {
+  override get message(): string {
+    return this.detail;
+  }
+}
+
+export type EcpError = EcpHttpError | EcpPathError | EcpTransportError;
+
 export type RokitError =
   | DebugPortUnavailable
+  | EcpHttpError
+  | EcpPathError
+  | EcpTransportError
   | InvalidInput
   | MissingPassword
   | MissingTarget
@@ -66,9 +110,16 @@ export const normalizeError = (error: unknown): RokitError => {
 const isRokitError = Schema.is(
   Schema.Union([
     DebugPortUnavailable,
+    EcpHttpError,
+    EcpPathError,
+    EcpTransportError,
     InvalidInput,
     MissingPassword,
     MissingTarget,
     UnexpectedRokitFailure,
   ]),
 );
+
+export const isPermanentEcpFailure = (error: RokitError): boolean =>
+  Predicate.isTagged(error, "EcpPathError") ||
+  (Predicate.isTagged(error, "EcpHttpError") && error.status >= 400 && error.status < 500);

@@ -6,7 +6,7 @@ import {
   postLaunchEffect,
   validateEcpPath,
 } from "./ecp.js";
-import { normalizeError } from "./errors.js";
+import { isPermanentEcpFailure, normalizeError } from "./errors.js";
 import { attemptEffect, pollDone, pollPending, pollUntilEffect } from "./polling.js";
 import { failRokit, syncRokit } from "./rokit-effect.js";
 import type { RokuContext } from "./roku-context.js";
@@ -42,19 +42,23 @@ export const waitForActiveAppEffect = Effect.fn("waitForActiveApp")(function* (
     initialState,
     intervalMs: defaultPollIntervalMs,
     poll: (state) =>
-      attemptEffect(queryActiveAppEffect(context)).pipe(
-        Effect.map((activeApp) => {
-          if (activeApp.status === "failed") {
-            return pollPending({ ...state, lastError: activeApp.error.message });
+      Effect.gen(function* () {
+        const activeApp = yield* attemptEffect(queryActiveAppEffect(context));
+
+        if (activeApp.status === "failed") {
+          if (isPermanentEcpFailure(activeApp.error)) {
+            return yield* activeApp.error;
           }
 
-          if (activeApp.value.id === appId) {
-            return pollDone(activeApp.value);
-          }
+          return pollPending({ ...state, lastError: activeApp.error.message });
+        }
 
-          return pollPending({ lastApp: activeApp.value });
-        }),
-      ),
+        if (activeApp.value.id === appId) {
+          return pollDone(activeApp.value);
+        }
+
+        return pollPending({ lastApp: activeApp.value });
+      }),
     timeout: (state) => {
       const last = state.lastApp ? `${state.lastApp.id} ${state.lastApp.name}` : "unknown";
       const errorSuffix = state.lastError ? `; last ECP error: ${state.lastError}` : "";

@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { queryEcpEffect } from "./app-control.js";
 import { readMediaPlayerInfo } from "./media-player.js";
 import type { MediaPlayerInfo, MediaPlayerState } from "./media-player.js";
+import { isPermanentEcpFailure } from "./errors.js";
 import { attemptEffect, pollDone, pollPending, pollUntilEffect } from "./polling.js";
 import { failRokit } from "./rokit-effect.js";
 import type { RokuContext } from "./roku-context.js";
@@ -90,19 +91,23 @@ export const waitForMediaPlayerStateEffect = Effect.fn("waitForMediaPlayerState"
     initialState,
     intervalMs: defaultPollIntervalMs,
     poll: (state) =>
-      attemptEffect(queryMediaPlayerEffect(context)).pipe(
-        Effect.map((result) => {
-          if (result.status === "failed") {
-            return pollPending({ ...state, lastError: result.error.message });
+      Effect.gen(function* () {
+        const result = yield* attemptEffect(queryMediaPlayerEffect(context));
+
+        if (result.status === "failed") {
+          if (isPermanentEcpFailure(result.error)) {
+            return yield* result.error;
           }
 
-          if (result.value.state === expectedState) {
-            return pollDone(result.value);
-          }
+          return pollPending({ ...state, lastError: result.error.message });
+        }
 
-          return pollPending({ lastState: result.value.state });
-        }),
-      ),
+        if (result.value.state === expectedState) {
+          return pollDone(result.value);
+        }
+
+        return pollPending({ lastState: result.value.state });
+      }),
     timeout: (state) => {
       const suffix = state.lastError ? `; last ECP error: ${state.lastError}` : "";
 
