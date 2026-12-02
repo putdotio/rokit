@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { runPressCommandEffect } from "../src/cli-press-runner.js";
+import { WaitTimeout } from "../src/errors.js";
 import {
   launchApp,
   querySceneGraph,
@@ -113,6 +114,18 @@ describe("ECP failure handling", () => {
     expect(
       fetchMock.mock.calls.filter(([input]) => String(input).includes("/keypress/")),
     ).toHaveLength(1);
+  });
+
+  it("tags an expired wait as WaitTimeout", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockImplementation(async () => new Response("", { status: 503 })),
+    );
+
+    const failure = waitForActiveApp(context, "dev", 0);
+
+    await expect(failure).rejects.toBeInstanceOf(WaitTimeout);
+    await expect(failure).rejects.toThrow("expected active app dev, got unknown");
   });
 
   it("keeps waiting through server errors and rate limits", async () => {

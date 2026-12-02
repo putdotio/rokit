@@ -13,7 +13,8 @@ description: Drive Roku devices with rokit when testing, sideloading, or debuggi
 2. Dry-run mutating commands such as `package`, `install`, `launch`, `press`,
    `screenshot`, or `proof` before touching a device.
 3. Trim JSON output with `--fields`. Branch on `error.code` in JSON
-   failures, not on message text.
+   failures, not on message text. `WaitTimeout` means the device never
+   reached the expected state; `InvalidInput` means fix the command.
 4. Read artifact paths from the returned JSON. Screenshots append a timestamp
    to the requested filename.
 5. For state, use `rokit snapshot`; for review artifacts, `rokit proof

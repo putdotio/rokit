@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { queryEcpEffect } from "./app-control.js";
 import { readMediaPlayerInfo } from "./media-player.js";
 import type { MediaPlayerInfo, MediaPlayerState } from "./media-player.js";
-import { isPermanentEcpFailure } from "./errors.js";
+import { WaitTimeout, isPermanentEcpFailure } from "./errors.js";
 import { attemptEffect, pollDone, pollPending, pollUntilEffect } from "./polling.js";
 import { failRokit } from "./rokit-effect.js";
 import type { RokuContext } from "./roku-context.js";
@@ -111,8 +111,10 @@ export const waitForMediaPlayerStateEffect = Effect.fn("waitForMediaPlayerState"
     timeout: (state) => {
       const suffix = state.lastError ? `; last ECP error: ${state.lastError}` : "";
 
-      return failRokit(
-        `expected media-player state ${expectedState}, got ${state.lastState ?? "unknown"}${suffix}`,
+      return Effect.fail(
+        new WaitTimeout({
+          message: `expected media-player state ${expectedState}, got ${state.lastState ?? "unknown"}${suffix}`,
+        }),
       );
     },
     timeoutMs,

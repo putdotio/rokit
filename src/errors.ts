@@ -39,6 +39,13 @@ export class DebugPortUnavailable extends Schema.TaggedError<
   }
 }
 
+export class WaitTimeout extends Schema.TaggedError<
+  WaitTimeout,
+  { readonly brand: unique symbol }
+>()("WaitTimeout", {
+  message: Schema.String,
+}) {}
+
 export class UnexpectedRokitFailure extends Schema.TaggedError<
   UnexpectedRokitFailure,
   { readonly brand: unique symbol }
@@ -148,7 +155,8 @@ export type RokitError =
   | RokuInstallerHttpError
   | RokuInstallerTransportError
   | ScreenshotCaptureError
-  | UnexpectedRokitFailure;
+  | UnexpectedRokitFailure
+  | WaitTimeout;
 
 export const renderError = (error: RokitError): string => error.message;
 
@@ -176,6 +184,7 @@ const isRokitTaggedError = Schema.is(
     RokuInstallerTransportError,
     ScreenshotCaptureError,
     UnexpectedRokitFailure,
+    WaitTimeout,
   ]),
 );
 

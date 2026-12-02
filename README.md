@@ -63,8 +63,10 @@ printf '{"command":"press","keys":["Back"]}' | pnpm exec rokit --input-json -
 ```
 
 - Output is JSON when stdout is not a TTY, unless you pass `--output text`.
-- JSON errors carry `error.code`, the failure's tag such as `EcpHttpError` or
-  `InvalidInput`. Library callers get the same exported error classes.
+- JSON errors carry `error.code`, the failure's tag such as `EcpHttpError`,
+  `WaitTimeout` or `InvalidInput`, and so do the failed reads inside
+  `snapshot` and `proof`. Library callers get the same exported error classes;
+  file failures are Effect's `PlatformError`.
 - `--input-json` also carries literal values that look like flags.
 - Waits poll inside one timeout budget. On expiry they report the last
   completed observation and reject late success. An ECP 4xx response other

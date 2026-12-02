@@ -32,6 +32,7 @@ export {
   RokuInstallerTransportError,
   ScreenshotCaptureError,
   UnexpectedRokitFailure,
+  WaitTimeout,
 } from "./errors.js";
 
 export type { EcpError, RokitError } from "./errors.js";

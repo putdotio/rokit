@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { queryEcpEffect } from "./app-control.js";
 import { ecpUrl, fetchEcpUrlTextEffect } from "./ecp.js";
-import { isPermanentEcpFailure, normalizeError } from "./errors.js";
+import { WaitTimeout, isPermanentEcpFailure, normalizeError } from "./errors.js";
 import { attemptEffect, pollDone, pollPending, pollUntilEffect } from "./polling.js";
 import { failRokit, syncRokit } from "./rokit-effect.js";
 import type { RokuContext } from "./roku-context.js";
@@ -169,7 +169,11 @@ export const waitForSceneGraphNodeEffect = Effect.fn("waitForSceneGraphNode")(fu
     timeout: (state) => {
       const suffix = state.lastError ? `; last observation: ${state.lastError}` : "";
 
-      return failRokit(`expected SceneGraph node "${nodeName}" to match condition${suffix}`);
+      return Effect.fail(
+        new WaitTimeout({
+          message: `expected SceneGraph node "${nodeName}" to match condition${suffix}`,
+        }),
+      );
     },
     timeoutMs,
   });
@@ -226,7 +230,7 @@ export const waitForSceneGraphAssertionEffect = Effect.fn("waitForSceneGraphAsse
     timeout: (state) => {
       const suffix = state.lastError ? `; last observation: ${state.lastError}` : "";
 
-      return failRokit(`${description}${suffix}`);
+      return Effect.fail(new WaitTimeout({ message: `${description}${suffix}` }));
     },
     timeoutMs,
   });
