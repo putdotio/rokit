@@ -120,7 +120,7 @@ export const parseInputJsonEffect: (value: string) => Effect.Effect<Command, Rok
       const until = yield* readOptionalNodeConditionEffect(parsed, "until");
 
       if (keys.length === 0) {
-        yield* failRokit("input JSON field must include at least one key: keys");
+        return yield* failRokit("input JSON field must include at least one key: keys");
       }
 
       return {

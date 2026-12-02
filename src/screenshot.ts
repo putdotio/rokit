@@ -13,13 +13,13 @@ export type ScreenshotCaptureOptions = {
   readonly tempDirPrefix?: string;
 };
 
-class ScreenshotCaptureError extends Schema.TaggedError<ScreenshotCaptureError>()(
-  "ScreenshotCaptureError",
-  {
-    detail: Schema.String,
-    outputPath: Schema.String,
-  },
-) {
+class ScreenshotCaptureError extends Schema.TaggedError<
+  ScreenshotCaptureError,
+  { readonly brand: unique symbol }
+>()("ScreenshotCaptureError", {
+  detail: Schema.String,
+  outputPath: Schema.String,
+}) {
   override get message(): string {
     return `failed to capture ${this.outputPath}: ${this.detail}`;
   }
@@ -90,12 +90,10 @@ const createScreenshotOnDeviceEffect = Effect.fn("createScreenshotOnDevice")(fun
     return screenshot;
   }
 
-  return yield* Effect.fail(
-    new ScreenshotCaptureError({
-      detail: "Roku did not return a screenshot URL",
-      outputPath: "screenshot",
-    }),
-  );
+  return yield* new ScreenshotCaptureError({
+    detail: "Roku did not return a screenshot URL",
+    outputPath: "screenshot",
+  });
 });
 
 const postPluginInspectFormEffect = Effect.fn("postPluginInspectForm")(function* (
@@ -138,12 +136,10 @@ const fetchScreenshotImageEffect = Effect.fn("fetchScreenshotImage")(function* (
       : firstResponse;
 
   if (!response.ok) {
-    return yield* Effect.fail(
-      new ScreenshotCaptureError({
-        detail: `image request failed with HTTP ${response.status}`,
-        outputPath: url.pathname,
-      }),
-    );
+    return yield* new ScreenshotCaptureError({
+      detail: `image request failed with HTTP ${response.status}`,
+      outputPath: url.pathname,
+    });
   }
 
   const image = yield* readResponseBytesEffect(
@@ -176,12 +172,10 @@ const fetchAuthorizedScreenshotImageEffect = Effect.fn("fetchAuthorizedScreensho
   const challenge = parseDigestChallenge(challengeResponse.headers.get("www-authenticate"));
 
   if (challenge === undefined) {
-    return yield* Effect.fail(
-      new ScreenshotCaptureError({
-        detail: "Roku screenshot image did not provide a Digest auth challenge",
-        outputPath: url.pathname,
-      }),
-    );
+    return yield* new ScreenshotCaptureError({
+      detail: "Roku screenshot image did not provide a Digest auth challenge",
+      outputPath: url.pathname,
+    });
   }
 
   const authorization = yield* digestAuthHeaderEffect(context, "GET", digestUri(url), challenge);
@@ -228,12 +222,10 @@ const readScreenshotDigestChallengeEffect = Effect.fn("readScreenshotDigestChall
   const challenge = parseDigestChallenge(response.headers.get("www-authenticate"));
 
   if (challenge === undefined) {
-    return yield* Effect.fail(
-      new ScreenshotCaptureError({
-        detail: "Roku developer inspector did not provide a Digest auth challenge",
-        outputPath: "screenshot",
-      }),
-    );
+    return yield* new ScreenshotCaptureError({
+      detail: "Roku developer inspector did not provide a Digest auth challenge",
+      outputPath: "screenshot",
+    });
   }
 
   return challenge;
@@ -253,12 +245,10 @@ const readScreenshotResponseTextEffect = Effect.fn("readScreenshotResponseText")
   );
 
   if (!response.ok) {
-    return yield* Effect.fail(
-      new ScreenshotCaptureError({
-        detail: `HTTP ${response.status}: ${body.trim() || response.statusText}`,
-        outputPath,
-      }),
-    );
+    return yield* new ScreenshotCaptureError({
+      detail: `HTTP ${response.status}: ${body.trim() || response.statusText}`,
+      outputPath,
+    });
   }
 
   return body;
@@ -344,18 +334,16 @@ export const captureScreenshotEffect: (
           return resolvedOutput;
         }
 
-        return yield* Effect.fail(
-          new ScreenshotCaptureError({
-            detail: "screenshot capture succeeded without writing an image file",
-            outputPath: outputFileName,
-          }),
-        );
+        return yield* new ScreenshotCaptureError({
+          detail: "screenshot capture succeeded without writing an image file",
+          outputPath: outputFileName,
+        });
       }),
     ).pipe(
       Effect.catchTag("ScreenshotCaptureError", (error) => {
         lastError = error.detail;
 
-        return Effect.succeed(undefined);
+        return Effect.undefined;
       }),
     );
 
@@ -368,12 +356,10 @@ export const captureScreenshotEffect: (
     }
   }
 
-  return yield* Effect.fail(
-    new ScreenshotCaptureError({
-      detail: lastError,
-      outputPath: outputFileName,
-    }),
-  );
+  return yield* new ScreenshotCaptureError({
+    detail: lastError,
+    outputPath: outputFileName,
+  });
 });
 
 export const takeScreenshot = async (

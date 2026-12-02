@@ -82,7 +82,7 @@ export const assertMediaPlayerContainer = async (
 export const waitForMediaPlayerStateEffect = Effect.fn("waitForMediaPlayerState")(function* (
   context: RokuContext,
   expectedState: MediaPlayerState,
-  timeoutMs = 10_000,
+  timeoutMs: number = 10_000,
 ) {
   const initialState: MediaPlayerPollState = {};
 

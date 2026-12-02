@@ -1,5 +1,5 @@
 import { NodeServices } from "@effect/platform-node";
-import { Console, Effect } from "effect";
+import { Console, Effect, Layer, Predicate } from "effect";
 import { CliError, CliOutput, Command as EffectCommand } from "effect/cli";
 import PackageJson from "../package.json" with { type: "json" };
 import type { Command, ParsedCli } from "./cli-types.js";
@@ -47,11 +47,14 @@ const silentConsole: Console.Console = {
 const defaultCliFormatter = CliOutput.defaultFormatter();
 
 const rokitCliFormatter: CliOutput.Formatter = {
-  ...defaultCliFormatter,
+  formatCliError: (error) => defaultCliFormatter.formatCliError(error),
+  formatError: (error) => defaultCliFormatter.formatError(error),
+  formatErrors: (errors) => defaultCliFormatter.formatErrors(errors),
   formatHelpDoc: (doc) => defaultCliFormatter.formatHelpDoc(withoutNoExtraArg(doc)),
+  formatVersion: (name, version) => defaultCliFormatter.formatVersion(name, version),
 };
 
-const capture = () => Effect.succeed(undefined);
+const capture = () => Effect.void;
 
 export const runEffectCliActionEffect = Effect.fn("runEffectCliAction")(function* (
   argv: ReadonlyArray<string>,
@@ -65,7 +68,7 @@ export const parseEffectCliEffect: (
   let parsedCli: ParsedCli | undefined;
 
   const capture = (command?: Command) =>
-    readCliOptions().pipe(
+    readCliOptions.pipe(
       Effect.flatMap((options) =>
         Effect.sync(() => {
           parsedCli =
@@ -82,7 +85,7 @@ export const parseEffectCliEffect: (
   yield* runRokitCli(argv, capture, silentConsole).pipe(Effect.mapError(normalizeCliError));
 
   if (parsedCli === undefined) {
-    return yield* Effect.fail(new InvalidInput({ message: "No command parsed" }));
+    return yield* new InvalidInput({ message: "No command parsed" });
   }
 
   return parsedCli;
@@ -92,7 +95,7 @@ export const parseEffectCli = async (argv: ReadonlyArray<string>): Promise<Parse
   await Effect.runPromise(parseEffectCliEffect(argv));
 
 export const effectCliCommandNames = (): ReadonlyArray<string> =>
-  makeRokitCommand(() => Effect.succeed(undefined)).subcommands.flatMap((group) =>
+  makeRokitCommand(() => Effect.void).subcommands.flatMap((group) =>
     group.commands.map((command) => command.name),
   );
 
@@ -104,8 +107,7 @@ const runRokitCli = (
   const program = EffectCommand.runWith(makeRokitCommand(capture), {
     version: effectCliVersion,
   })(argv).pipe(
-    Effect.provide(CliOutput.layer(rokitCliFormatter)),
-    Effect.provide(NodeServices.layer),
+    Effect.provide(Layer.merge(CliOutput.layer(rokitCliFormatter), NodeServices.layer)),
   );
 
   return consoleService === undefined
@@ -114,7 +116,7 @@ const runRokitCli = (
 };
 
 const normalizeCliError = (error: unknown): RokitError => {
-  if (CliError.isCliError(error) && error._tag === "ShowHelp") {
+  if (CliError.isCliError(error) && Predicate.isTagged(error, "ShowHelp")) {
     return new InvalidInput({ message: formatShowHelpError(error) });
   }
 

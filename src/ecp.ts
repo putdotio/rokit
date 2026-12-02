@@ -38,7 +38,10 @@ const remoteKeySet: ReadonlySet<string> = new Set(remoteKeys);
 
 export type RemoteKey = (typeof remoteKeys)[number] | `Lit_${string}`;
 
-class EcpTransportError extends Schema.TaggedError<EcpTransportError>()("EcpTransportError", {
+class EcpTransportError extends Schema.TaggedError<
+  EcpTransportError,
+  { readonly brand: unique symbol }
+>()("EcpTransportError", {
   detail: Schema.String,
   method: Schema.String,
   path: Schema.String,
@@ -48,20 +51,26 @@ class EcpTransportError extends Schema.TaggedError<EcpTransportError>()("EcpTran
   }
 }
 
-class EcpHttpError extends Schema.TaggedError<EcpHttpError>()("EcpHttpError", {
-  method: Schema.String,
-  path: Schema.String,
-  status: Schema.Number,
-}) {
+class EcpHttpError extends Schema.TaggedError<EcpHttpError, { readonly brand: unique symbol }>()(
+  "EcpHttpError",
+  {
+    method: Schema.String,
+    path: Schema.String,
+    status: Schema.Finite,
+  },
+) {
   override get message(): string {
     return `${this.method} ${this.path} returned HTTP ${this.status}`;
   }
 }
 
-class EcpPathError extends Schema.TaggedError<EcpPathError>()("EcpPathError", {
-  detail: Schema.String,
-  path: Schema.String,
-}) {
+class EcpPathError extends Schema.TaggedError<EcpPathError, { readonly brand: unique symbol }>()(
+  "EcpPathError",
+  {
+    detail: Schema.String,
+    path: Schema.String,
+  },
+) {
   override get message(): string {
     return this.detail;
   }
@@ -90,9 +99,7 @@ export const fetchEcpUrlTextEffect = Effect.fn("fetchEcpUrlText")(function* (
   });
 
   if (!response.ok) {
-    return yield* Effect.fail(
-      new EcpHttpError({ method: "GET", path: safePath, status: response.status }),
-    );
+    return yield* new EcpHttpError({ method: "GET", path: safePath, status: response.status });
   }
 
   return yield* readResponseTextEffect(
@@ -123,7 +130,7 @@ const postEcpUrlEffect = Effect.fn("postEcpUrl")(function* (
   });
 
   if (!response.ok) {
-    return yield* Effect.fail(new EcpHttpError({ method: "POST", path, status: response.status }));
+    return yield* new EcpHttpError({ method: "POST", path, status: response.status });
   }
 });
 
@@ -152,7 +159,7 @@ export const postLaunchEffect = Effect.fn("postLaunch")(function* (context: Roku
   }).pipe(
     Effect.catchTag("EcpTransportError", (error) =>
       isIgnoredLaunchTransportError(error.detail.toLowerCase())
-        ? Effect.succeed(undefined)
+        ? Effect.undefined
         : Effect.fail(error),
     ),
   );
@@ -161,9 +168,7 @@ export const postLaunchEffect = Effect.fn("postLaunch")(function* (context: Roku
     return;
   }
 
-  return yield* Effect.fail(
-    new EcpHttpError({ method: "POST", path: url.pathname, status: response.status }),
-  );
+  return yield* new EcpHttpError({ method: "POST", path: url.pathname, status: response.status });
 });
 
 export const fetchEcpText = async (context: RokuContext, path: string): Promise<string> =>

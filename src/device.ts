@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import * as rokuDeploy from "roku-deploy";
+import { rokuDeploy } from "roku-deploy";
 import type { DeviceInfo } from "roku-deploy";
 import { ecpPort, fetchEcpTextEffect } from "./ecp.js";
 import { normalizeError } from "./errors.js";

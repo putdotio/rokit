@@ -3,7 +3,7 @@ import { NodeFileSystem, NodePath } from "@effect/platform-node";
 import { Effect, FileSystem, Layer, Path, Schema } from "effect";
 import type { PlatformError } from "effect/PlatformError";
 import JSZip from "jszip";
-import * as rokuDeploy from "roku-deploy";
+import { rokuDeploy } from "roku-deploy";
 import {
   defaultPackageRoots,
   isInsidePackageRoots,
@@ -38,7 +38,10 @@ export type PackageZipResult = {
   readonly path: string;
 };
 
-class PackageZipError extends Schema.TaggedError<PackageZipError>()("PackageZipError", {
+class PackageZipError extends Schema.TaggedError<
+  PackageZipError,
+  { readonly brand: unique symbol }
+>()("PackageZipError", {
   detail: Schema.String,
 }) {
   override get message(): string {
@@ -305,9 +308,9 @@ const rejectPackageSymlink = Effect.fn("rejectPackageSymlink")(function* (absolu
     return;
   }
 
-  return yield* Effect.fail(
-    new PackageZipError({ detail: `package path must not be a symlink: ${absolutePath}` }),
-  );
+  return yield* new PackageZipError({
+    detail: `package path must not be a symlink: ${absolutePath}`,
+  });
 });
 
 const assertInsidePackageRoot = Effect.fn("assertInsidePackageRoot")(function* (
@@ -323,9 +326,9 @@ const assertInsidePackageRoot = Effect.fn("assertInsidePackageRoot")(function* (
     return;
   }
 
-  return yield* Effect.fail(
-    new PackageZipError({ detail: `package path resolves outside root: ${absolutePath}` }),
-  );
+  return yield* new PackageZipError({
+    detail: `package path resolves outside root: ${absolutePath}`,
+  });
 });
 
 const assertPackageOutputFile = Effect.fn("assertPackageOutputFile")(function* (
@@ -343,11 +346,9 @@ const assertPackageOutputFile = Effect.fn("assertPackageOutputFile")(function* (
     return;
   }
 
-  return yield* Effect.fail(
-    new PackageZipError({
-      detail: `package output path already exists and is not a file: ${outputPath}`,
-    }),
-  );
+  return yield* new PackageZipError({
+    detail: `package output path already exists and is not a file: ${outputPath}`,
+  });
 });
 
 const normalizePackagePath = Effect.fn("normalizePackagePath")(function* (packagePath: string) {
@@ -361,9 +362,7 @@ const normalizePackagePath = Effect.fn("normalizePackagePath")(function* (packag
     normalized.startsWith("/") ||
     segments.some((segment) => segment === "" || segment === "." || segment === "..")
   ) {
-    return yield* Effect.fail(
-      new PackageZipError({ detail: `unsafe package path: ${packagePath}` }),
-    );
+    return yield* new PackageZipError({ detail: `unsafe package path: ${packagePath}` });
   }
 
   return normalized;
@@ -377,9 +376,7 @@ const rejectUnsafeInput = Effect.fn("rejectUnsafeInput")(function* (value: strin
       return code < 32 || code === 127;
     })
   ) {
-    return yield* Effect.fail(
-      new PackageZipError({ detail: `${label} contains control characters` }),
-    );
+    return yield* new PackageZipError({ detail: `${label} contains control characters` });
   }
 });
 
@@ -392,7 +389,7 @@ const resolvePackageZipOutputPath = Effect.fn("resolvePackageZipOutputPath")(fun
   outputPath: string,
   packageRoots: PackageRootSpec,
   allowedExtensions: ReadonlyArray<string>,
-  sandboxRealPath = rootRealPath,
+  sandboxRealPath: string = rootRealPath,
 ) {
   yield* rejectUnsafeInput(outputPath, "package output path");
 
@@ -405,11 +402,9 @@ const resolvePackageZipOutputPath = Effect.fn("resolvePackageZipOutputPath")(fun
   const extension = path.extname(resolvedOutput).toLowerCase();
 
   if (!allowedExtensions.includes(extension)) {
-    return yield* Effect.fail(
-      new PackageZipError({
-        detail: `package output path must end with ${formatAllowedExtensions(allowedExtensions)}: ${outputPath}`,
-      }),
-    );
+    return yield* new PackageZipError({
+      detail: `package output path must end with ${formatAllowedExtensions(allowedExtensions)}: ${outputPath}`,
+    });
   }
 
   yield* assertPackageOutputFile(resolvedOutput);
@@ -435,11 +430,9 @@ const resolvePackageZipOutputPath = Effect.fn("resolvePackageZipOutputPath")(fun
     !path.isAbsolute(relativeSandboxOutput);
 
   if (!realOutputIsInsideSandbox) {
-    return yield* Effect.fail(
-      new PackageZipError({
-        detail: `package output path must stay within the app root: ${outputPath}`,
-      }),
-    );
+    return yield* new PackageZipError({
+      detail: `package output path must stay within the app root: ${outputPath}`,
+    });
   }
 
   if (realOutputIsInsideRoot) {
@@ -508,11 +501,9 @@ const rejectPackageOutputInsideRoots = Effect.fn("rejectPackageOutputInsideRoots
     const includedByRules = packageRulesIncludePath(relativeOutput, packageRoots.rules);
 
     if (includedByRules === true) {
-      return yield* Effect.fail(
-        new PackageZipError({
-          detail: `package output path must be outside packaged roots: ${outputPath}`,
-        }),
-      );
+      return yield* new PackageZipError({
+        detail: `package output path must be outside packaged roots: ${outputPath}`,
+      });
     }
 
     if (includedByRules === false) {
@@ -526,19 +517,15 @@ const rejectPackageOutputInsideRoots = Effect.fn("rejectPackageOutputInsideRoots
 
   for (const packageRoot of packageRoots.included) {
     if (packageRoot === "") {
-      return yield* Effect.fail(
-        new PackageZipError({
-          detail: `package output path must be outside packaged roots: ${outputPath}`,
-        }),
-      );
+      return yield* new PackageZipError({
+        detail: `package output path must be outside packaged roots: ${outputPath}`,
+      });
     }
 
     if (isInsidePackageRoots(relativeOutput, [packageRoot])) {
-      return yield* Effect.fail(
-        new PackageZipError({
-          detail: `package output path must be outside packaged roots: ${outputPath}`,
-        }),
-      );
+      return yield* new PackageZipError({
+        detail: `package output path must be outside packaged roots: ${outputPath}`,
+      });
     }
   }
 });
@@ -555,11 +542,9 @@ const resolveRealOutputCandidatePath = Effect.fn("resolveRealOutputCandidatePath
   });
 
   if (linkTarget !== undefined) {
-    return yield* Effect.fail(
-      new PackageZipError({
-        detail: `package output path must not be a symlink: ${outputPath}`,
-      }),
-    );
+    return yield* new PackageZipError({
+      detail: `package output path must not be a symlink: ${outputPath}`,
+    });
   }
 
   if (yield* fs.exists(outputPath)) {
@@ -670,7 +655,7 @@ const getRokuDeployOptionsEffect = Effect.fn("getRokuDeployOptions")(function* (
 
 const getRokuDeployOutputZipFilePathEffect = Effect.fn("getRokuDeployOutputZipFilePath")(function* (
   options: RokuDeployInputOptions | RokuDeployResolvedOptions,
-  configRootDir = process.cwd(),
+  configRootDir: string = process.cwd(),
 ) {
   return yield* Effect.try({
     try: () => withCwd(configRootDir, () => rokuDeploy.getOutputZipFilePath(options)),

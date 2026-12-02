@@ -14,7 +14,9 @@ import type { RokitError } from "./errors.js";
 import type { RokuContext } from "./roku-context.js";
 import { loadEnv, loadLocalEnv, requireTarget } from "./runtime.js";
 
-export const mainEffect = Effect.fn("mainEffect")(function* (argv = process.argv.slice(2)) {
+export const mainEffect = Effect.fn("mainEffect")(function* (
+  argv: ReadonlyArray<string> = process.argv.slice(2),
+) {
   let outputMode = inferErrorOutputMode(argv);
   let fields: ReadonlyArray<string> = [];
 
@@ -116,9 +118,7 @@ const parseCommandEffect: (
   "parseCommand",
 )(function* (parsed) {
   if (parsed.inputJson !== undefined && parsed.command !== undefined) {
-    return yield* Effect.fail(
-      new InvalidInput({ message: "usage: rokit --input-json <json|@file|->" }),
-    );
+    return yield* new InvalidInput({ message: "usage: rokit --input-json <json|@file|->" });
   }
 
   if (parsed.inputJson !== undefined) {
@@ -128,7 +128,7 @@ const parseCommandEffect: (
   }
 
   if (parsed.command === undefined) {
-    return yield* Effect.fail(new InvalidInput({ message: "No command parsed" }));
+    return yield* new InvalidInput({ message: "No command parsed" });
   }
 
   return parsed.command;
