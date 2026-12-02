@@ -4,6 +4,7 @@ import {
   DebugPortUnavailable,
   InvalidInput,
   MissingTarget,
+  PackageZipError,
   normalizeError,
   renderError,
 } from "../src/errors.js";
@@ -26,6 +27,15 @@ describe("rokit errors", () => {
 
       assert.strictEqual(normalized._tag, "UnexpectedRokitFailure");
       assert.strictEqual(normalized.message, "network failed");
+    }),
+  );
+
+  it.effect("keeps typed rokit failures for callers and JSON error codes", () =>
+    Effect.sync(() => {
+      const normalized = normalizeError(new PackageZipError({ detail: "manifest missing" }));
+
+      assert.strictEqual(normalized._tag, "PackageZipError");
+      assert.strictEqual(normalized.message, "manifest missing");
     }),
   );
 });

@@ -19,13 +19,17 @@ export const controlCommands = (capture: CommandCapture) => [
   strictCommand("launch", {
     appId: stringArgumentField(commandParameter("launch", "app-id")),
     params: launchParamsFlag(commandParameter("launch", "param")),
+    timeoutMs: positiveIntegerFlagField(commandParameter("launch", "timeout-ms"), "timeout").pipe(
+      Flag.optional,
+    ),
   }).pipe(
     withCommandDescription(commandDescription("launch")),
-    EffectCommand.withHandler(({ appId, params }) =>
+    EffectCommand.withHandler(({ appId, params, timeoutMs }) =>
       capture({
         args: {
           appId,
           params,
+          timeoutMs: optionToUndefined(timeoutMs),
         },
         name: "launch",
       }),

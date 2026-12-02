@@ -1,4 +1,6 @@
 import { Predicate, Schema } from "effect";
+import { isPlatformError } from "effect/PlatformError";
+import type { PlatformError } from "effect/PlatformError";
 
 export class InvalidInput extends Schema.TaggedError<
   InvalidInput,
@@ -83,6 +85,54 @@ export class EcpPathError extends Schema.TaggedError<
   }
 }
 
+export class RokuInstallerTransportError extends Schema.TaggedError<
+  RokuInstallerTransportError,
+  { readonly brand: unique symbol }
+>()("RokuInstallerTransportError", {
+  action: Schema.String,
+  detail: Schema.String,
+}) {
+  override get message(): string {
+    return `Roku installer ${this.action} request failed: ${this.detail}`;
+  }
+}
+
+export class RokuInstallerHttpError extends Schema.TaggedError<
+  RokuInstallerHttpError,
+  { readonly brand: unique symbol }
+>()("RokuInstallerHttpError", {
+  action: Schema.String,
+  detail: Schema.String,
+  status: Schema.Finite,
+}) {
+  override get message(): string {
+    return `Roku installer ${this.action} failed with HTTP ${this.status}: ${this.detail}`;
+  }
+}
+
+export class PackageZipError extends Schema.TaggedError<
+  PackageZipError,
+  { readonly brand: unique symbol }
+>()("PackageZipError", {
+  detail: Schema.String,
+}) {
+  override get message(): string {
+    return this.detail;
+  }
+}
+
+export class ScreenshotCaptureError extends Schema.TaggedError<
+  ScreenshotCaptureError,
+  { readonly brand: unique symbol }
+>()("ScreenshotCaptureError", {
+  detail: Schema.String,
+  outputPath: Schema.String,
+}) {
+  override get message(): string {
+    return `failed to capture ${this.outputPath}: ${this.detail}`;
+  }
+}
+
 export type EcpError = EcpHttpError | EcpPathError | EcpTransportError;
 
 export type RokitError =
@@ -93,6 +143,11 @@ export type RokitError =
   | InvalidInput
   | MissingPassword
   | MissingTarget
+  | PackageZipError
+  | PlatformError
+  | RokuInstallerHttpError
+  | RokuInstallerTransportError
+  | ScreenshotCaptureError
   | UnexpectedRokitFailure;
 
 export const renderError = (error: RokitError): string => error.message;
@@ -107,7 +162,7 @@ export const normalizeError = (error: unknown): RokitError => {
   });
 };
 
-const isRokitError = Schema.is(
+const isRokitTaggedError = Schema.is(
   Schema.Union([
     DebugPortUnavailable,
     EcpHttpError,
@@ -116,9 +171,16 @@ const isRokitError = Schema.is(
     InvalidInput,
     MissingPassword,
     MissingTarget,
+    PackageZipError,
+    RokuInstallerHttpError,
+    RokuInstallerTransportError,
+    ScreenshotCaptureError,
     UnexpectedRokitFailure,
   ]),
 );
+
+const isRokitError = (error: unknown): error is RokitError =>
+  isRokitTaggedError(error) || isPlatformError(error);
 
 const retryableClientStatuses: ReadonlySet<number> = new Set([408, 429]);
 

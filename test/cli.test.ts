@@ -337,7 +337,10 @@ describe("rokit CLI functionality", () => {
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
     expect(JSON.parse(result.stderr)).toEqual({
-      error: { message: "usage: rokit package <zip-path> or rokit package --out <zip-path>" },
+      error: {
+        code: "InvalidInput",
+        message: "usage: rokit package <zip-path> or rokit package --out <zip-path>",
+      },
       status: "failed",
     });
     expect(result.stderr).not.toContain(" at ");
@@ -416,6 +419,19 @@ describe("rokit CLI functionality", () => {
       dryRun: true,
       status: "ok",
     });
+  });
+
+  it("passes the launch active-app timeout from argv and JSON payloads", async () => {
+    await expect(parseCliCommand(["launch", "dev", "--timeout-ms", "25000"])).resolves.toEqual({
+      args: { appId: "dev", params: new Map(), timeoutMs: 25_000 },
+      name: "launch",
+    });
+    await expect(
+      runJsonDryCommand(JSON.stringify({ appId: "dev", command: "launch", timeoutMs: 25_000 })),
+    ).resolves.toMatchObject({ data: { appId: "dev", timeoutMs: 25_000 } });
+    await expect(
+      parseJsonCommand(JSON.stringify({ appId: "dev", command: "launch", timeoutMs: 0 })),
+    ).rejects.toThrow("input JSON field must be a positive integer: timeoutMs");
   });
 
   it("rejects invalid JSON command payloads", async () => {

@@ -1,6 +1,7 @@
 import { NodeFileSystem, NodePath } from "@effect/platform-node";
-import { Effect, FileSystem, Layer, Path, Schema } from "effect";
+import { Effect, FileSystem, Layer, Path } from "effect";
 import { digestAuthHeaderEffect, parseDigestChallenge } from "./digest-auth.js";
+import { RokuInstallerHttpError, RokuInstallerTransportError } from "./errors.js";
 import {
   isDeleteSuccess,
   isEmptyDeveloperSlotMessage,
@@ -17,31 +18,6 @@ type InstallerAction = "delete" | "install";
 type InstallerSubmitValue = "Delete" | "Install" | "Replace";
 
 const nodeInstallerLayer = Layer.merge(NodeFileSystem.layer, NodePath.layer);
-
-class RokuInstallerTransportError extends Schema.TaggedError<
-  RokuInstallerTransportError,
-  { readonly brand: unique symbol }
->()("RokuInstallerTransportError", {
-  action: Schema.String,
-  detail: Schema.String,
-}) {
-  override get message(): string {
-    return `Roku installer ${this.action} request failed: ${this.detail}`;
-  }
-}
-
-class RokuInstallerHttpError extends Schema.TaggedError<
-  RokuInstallerHttpError,
-  { readonly brand: unique symbol }
->()("RokuInstallerHttpError", {
-  action: Schema.String,
-  detail: Schema.String,
-  status: Schema.Finite,
-}) {
-  override get message(): string {
-    return `Roku installer ${this.action} failed with HTTP ${this.status}: ${this.detail}`;
-  }
-}
 
 type InstallerError = RokuInstallerHttpError | RokuInstallerTransportError;
 

@@ -22,16 +22,16 @@ export const printResult = (
 
 export const printError = (
   outputMode: OutputMode,
-  message: string,
+  error: { readonly code: string; readonly message: string },
   _fields: ReadonlyArray<string>,
 ): void => {
   if (outputMode === "json") {
-    console.error(JSON.stringify({ error: { message }, status: "failed" }, null, 2));
+    console.error(JSON.stringify({ error, status: "failed" }, null, 2));
 
     return;
   }
 
-  console.error(message);
+  console.error(error.message);
 };
 
 export const applyFields = (value: unknown, fields: ReadonlyArray<string>): unknown => {

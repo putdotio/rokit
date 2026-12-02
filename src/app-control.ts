@@ -79,6 +79,7 @@ export const launchAppEffect = Effect.fn("launchApp")(function* (
   context: RokuContext,
   appId: string,
   params: ReadonlyMap<string, string> = new Map(),
+  timeoutMs?: number,
 ) {
   const url = ecpUrl(context, `/launch/${encodeURIComponent(appId)}`);
 
@@ -88,14 +89,16 @@ export const launchAppEffect = Effect.fn("launchApp")(function* (
 
   yield* postLaunchEffect(context, url).pipe(Effect.mapError(normalizeError));
 
-  return yield* waitForActiveAppEffect(context, appId);
+  return yield* waitForActiveAppEffect(context, appId, timeoutMs);
 });
 
 export const launchApp = async (
   context: RokuContext,
   appId: string,
   params: ReadonlyMap<string, string> = new Map(),
-): Promise<ActiveApp> => await Effect.runPromise(launchAppEffect(context, appId, params));
+  timeoutMs?: number,
+): Promise<ActiveApp> =>
+  await Effect.runPromise(launchAppEffect(context, appId, params, timeoutMs));
 
 export const pressKeyEffect = Effect.fn("pressKey")(function* (context: RokuContext, key: string) {
   yield* postKeypressEffect(context, key).pipe(Effect.mapError(normalizeError));

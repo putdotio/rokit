@@ -19,7 +19,22 @@ export type {
 
 export { ecpPort, fetchEcpTextEffect, postEcpEffect } from "./ecp.js";
 
-export type { EcpError } from "./errors.js";
+export {
+  DebugPortUnavailable,
+  EcpHttpError,
+  EcpPathError,
+  EcpTransportError,
+  InvalidInput,
+  MissingPassword,
+  MissingTarget,
+  PackageZipError,
+  RokuInstallerHttpError,
+  RokuInstallerTransportError,
+  ScreenshotCaptureError,
+  UnexpectedRokitFailure,
+} from "./errors.js";
+
+export type { EcpError, RokitError } from "./errors.js";
 
 export {
   collectSnapshot,

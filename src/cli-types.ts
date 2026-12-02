@@ -5,6 +5,7 @@ import type { NodeExpectation } from "./scenegraph.js";
 export type LaunchArgs = {
   readonly appId: string;
   readonly params: ReadonlyMap<string, string>;
+  readonly timeoutMs?: number;
 };
 
 export type NodeCondition = {

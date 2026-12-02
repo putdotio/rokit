@@ -203,7 +203,12 @@ export const runCommandEffect: (
   }
 
   if (command.name === "launch") {
-    const app = yield* launchAppEffect(deviceContext, command.args.appId, command.args.params);
+    const app = yield* launchAppEffect(
+      deviceContext,
+      command.args.appId,
+      command.args.params,
+      command.args.timeoutMs,
+    );
 
     return {
       command: command.name,
