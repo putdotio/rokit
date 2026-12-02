@@ -85,8 +85,9 @@ Release rules no file enforces:
 - npm Trusted Publishing for `@putdotio/rokit` must trust owner `putdotio`, repository `rokit`,
   workflow [`ci.yml`](https://github.com/putdotio/rokit/blob/main/.github/workflows/ci.yml), and Environment `release`.
   Renaming any of them breaks publishing until the npm setting matches.
-- Keep `effect` and every `@effect/*` package in [`package.json`](package.json)
+- Keep `effect` and every `@effect/*` runtime package in [`package.json`](package.json)
   on one exact version. A newer shared runtime can break the pinned Effect.
+  `@effect/tsgo` is compiler tooling with its own versions; pin it exactly.
 - The build bundles `jpeg-js` with the patch in [`patches/`](https://github.com/putdotio/rokit/blob/main/patches),
   because npm consumers do not inherit pnpm patches. Drop it only when a pinned
   upstream release passes the partial-interval and early-end-marker
