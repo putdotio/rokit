@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import { Config, Effect, Option } from "effect";
+import { Config, ConfigProvider, Effect, Option } from "effect";
 import { validateEcpPath } from "./ecp.js";
 import { InvalidInput, MissingTarget } from "./errors.js";
 
@@ -43,6 +43,10 @@ const rokitEnvConfig = Config.all({
 
 export const loadEnvEffect: Effect.Effect<RokitEnv, InvalidInput> = Effect.gen(function* () {
   const env = yield* rokitEnvConfig.pipe(
+    Effect.provideService(
+      ConfigProvider.ConfigProvider,
+      ConfigProvider.fromEnvRecord({ ...process.env }, { preserveEmptyStrings: true }),
+    ),
     Effect.mapError((error) => new InvalidInput({ message: error.message })),
   );
 
