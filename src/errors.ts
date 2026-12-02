@@ -120,6 +120,11 @@ const isRokitError = Schema.is(
   ]),
 );
 
+const retryableClientStatuses: ReadonlySet<number> = new Set([408, 429]);
+
 export const isPermanentEcpFailure = (error: RokitError): boolean =>
   Predicate.isTagged(error, "EcpPathError") ||
-  (Predicate.isTagged(error, "EcpHttpError") && error.status >= 400 && error.status < 500);
+  (Predicate.isTagged(error, "EcpHttpError") &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    !retryableClientStatuses.has(error.status));

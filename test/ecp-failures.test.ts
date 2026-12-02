@@ -1,4 +1,6 @@
+import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { runPressCommandEffect } from "../src/cli-press-runner.js";
 import {
   launchApp,
   querySceneGraph,
@@ -71,15 +73,47 @@ describe("ECP failure handling", () => {
     expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 
-  it("keeps waiting through server errors", async () => {
+  it("stops pressing when the node wait hits a client error", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async (input) =>
+        String(input).includes("/keypress/") ? new Response("") : new Response("", { status: 404 }),
+      );
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      Effect.runPromise(
+        runPressCommandEffect(context, {
+          args: {
+            delayMs: 0,
+            keys: ["Down"],
+            maxAttempts: 8,
+            until: {
+              expectation: { state: "visible" },
+              nodeName: "videoPlayerScreen",
+              timeoutMs: 30_000,
+            },
+          },
+          name: "press",
+        }),
+      ),
+    ).rejects.toThrow("GET /query/sgnodes/nodes returned HTTP 404");
+    expect(
+      fetchMock.mock.calls.filter(([input]) => String(input).includes("/keypress/")),
+    ).toHaveLength(1);
+  });
+
+  it("keeps waiting through server errors and rate limits", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(new Response("", { status: 503 }))
+      .mockResolvedValueOnce(new Response("", { status: 429 }))
       .mockResolvedValueOnce(new Response(activeAppXml));
 
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(waitForActiveApp(context, "dev", 5000)).resolves.toMatchObject({ id: "dev" });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
