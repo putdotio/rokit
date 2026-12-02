@@ -3,6 +3,7 @@ import type { Socket } from "node:dgram";
 import { Effect } from "effect";
 import { InvalidInput, normalizeError } from "./errors.js";
 import type { RokitError } from "./errors.js";
+import { runRokit } from "./rokit-effect.js";
 
 export type DiscoveredRokuDevice = {
   readonly location: string;
@@ -22,7 +23,7 @@ export const discoverRokuDevicesEffect = Effect.fn("discoverRokuDevices")(functi
 export const discoverRokuDevices = async (
   timeoutMs = 3000,
 ): Promise<ReadonlyArray<DiscoveredRokuDevice>> =>
-  await Effect.runPromise(discoverRokuDevicesEffect(timeoutMs));
+  await runRokit(discoverRokuDevicesEffect(timeoutMs));
 
 const ssdpSearchRequest = [
   "M-SEARCH * HTTP/1.1",

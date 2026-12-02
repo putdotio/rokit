@@ -1,5 +1,4 @@
-import { NodeFileSystem, NodePath } from "@effect/platform-node";
-import { Effect, FileSystem, Layer, Path } from "effect";
+import { Effect, FileSystem, Path } from "effect";
 import { queryActiveAppEffect } from "./app-control.js";
 import { checkDeviceEffect, getDeviceInfoEffect } from "./device.js";
 import type { DeviceSummary } from "./device.js";
@@ -16,6 +15,7 @@ import { captureScreenshotEffect } from "./screenshot.js";
 import { readSceneGraphFailure, readSceneGraphStatus } from "./scenegraph.js";
 import type { SceneGraphStatus } from "./scenegraph.js";
 import type { ActiveApp } from "./xml.js";
+import { runRokit } from "./rokit-effect.js";
 
 export type { Observation } from "./observation.js";
 
@@ -42,7 +42,6 @@ export type ProofBundle = {
   readonly snapshot: RokitSnapshot;
 };
 
-const nodeProofLayer = Layer.merge(NodeFileSystem.layer, NodePath.layer);
 const textEncoder = new TextEncoder();
 
 export const collectSnapshotEffect = Effect.fn("collectSnapshot")(function* (context: RokuContext) {
@@ -114,21 +113,13 @@ export const writeProofEffect = Effect.fn("writeProof")(function* (
 });
 
 export const collectSnapshot = async (context: RokuContext): Promise<RokitSnapshot> =>
-  await Effect.runPromise(collectSnapshotEffect(context));
-
-export const observe = async <T>(read: () => Promise<T>): Promise<Observation<T>> =>
-  await Effect.runPromise(
-    Effect.tryPromise({ catch: normalizeError, try: read }).pipe(observeRokitEffect),
-  );
+  await runRokit(collectSnapshotEffect(context));
 
 export const writeProof = async (
   context: RokuContext,
   outputDir: string,
   includeScreenshot: boolean,
-): Promise<ProofBundle> =>
-  await Effect.runPromise(
-    Effect.provide(writeProofEffect(context, outputDir, includeScreenshot), nodeProofLayer),
-  );
+): Promise<ProofBundle> => await runRokit(writeProofEffect(context, outputDir, includeScreenshot));
 
 export const partialObservationMetadata = (snapshot: RokitSnapshot) => {
   const failedObservations = failedSnapshotObservations(snapshot);

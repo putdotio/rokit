@@ -1,5 +1,4 @@
-import { NodeFileSystem, NodePath } from "@effect/platform-node";
-import { Effect, FileSystem, Layer, Path } from "effect";
+import { Effect, FileSystem, Path } from "effect";
 import { digestAuthHeaderEffect, parseDigestChallenge } from "./digest-auth.js";
 import { RokuInstallerHttpError, RokuInstallerTransportError } from "./errors.js";
 import {
@@ -12,12 +11,11 @@ import {
 import { readResponseTextEffect } from "./response-body.js";
 import type { RokuContext } from "./roku-context.js";
 import { abortSignalWithTimeout } from "./timing.js";
+import { runRokit } from "./rokit-effect.js";
 
 type InstallerAction = "delete" | "install";
 
 type InstallerSubmitValue = "Delete" | "Install" | "Replace";
-
-const nodeInstallerLayer = Layer.merge(NodeFileSystem.layer, NodePath.layer);
 
 type InstallerError = RokuInstallerHttpError | RokuInstallerTransportError;
 
@@ -79,17 +77,11 @@ export const deleteInstalledChannelEffect: (
 export const installPackage = async (
   context: RokuContext & { readonly password: string },
   zipPath: string,
-): Promise<string> =>
-  await Effect.runPromise(
-    Effect.provide(installPackageEffect(context, zipPath), nodeInstallerLayer),
-  );
+): Promise<string> => await runRokit(installPackageEffect(context, zipPath));
 
 export const deleteInstalledChannel = async (
   context: RokuContext & { readonly password: string },
-): Promise<string> =>
-  await Effect.runPromise(
-    Effect.provide(deleteInstalledChannelEffect(context), nodeInstallerLayer),
-  );
+): Promise<string> => await runRokit(deleteInstalledChannelEffect(context));
 
 const postInstallerForm = Effect.fn("postInstallerForm")(function* (
   context: RokuContext & { readonly password: string },

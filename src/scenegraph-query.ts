@@ -3,11 +3,10 @@ import { queryEcpEffect } from "./app-control.js";
 import { ecpUrl, fetchEcpUrlTextEffect } from "./ecp.js";
 import { WaitTimeout, isPermanentEcpFailure, normalizeError } from "./errors.js";
 import { attemptEffect, pollDone, pollPending, pollUntilEffect } from "./polling.js";
-import { failRokit, syncRokit } from "./rokit-effect.js";
+import { failRokit, runRokit, syncRokit } from "./rokit-effect.js";
 import type { RokuContext } from "./roku-context.js";
 import { assertNamedNode, isCompleteSceneGraph } from "./scenegraph.js";
 import type { NodeExpectation } from "./scenegraph.js";
-import { sleepEffect } from "./timing.js";
 
 export type SceneGraphSource = "sgnodes" | "app-ui";
 
@@ -78,7 +77,7 @@ export const querySceneGraphEffect = Effect.fn("querySceneGraph")(function* (
     }
 
     if (attempt < attempts - 1) {
-      yield* sleepEffect(retryDelayMs);
+      yield* Effect.sleep(retryDelayMs);
     }
   }
 
@@ -96,7 +95,7 @@ export const querySceneGraphEffect = Effect.fn("querySceneGraph")(function* (
 export const querySceneGraph = async (
   context: RokuContext,
   options: RetryOptions = {},
-): Promise<string> => await Effect.runPromise(querySceneGraphEffect(context, options));
+): Promise<string> => await runRokit(querySceneGraphEffect(context, options));
 
 export const querySceneGraphNodeEffect = Effect.fn("querySceneGraphNode")(function* (
   context: RokuContext,
@@ -119,7 +118,7 @@ export const querySceneGraphNodeEffect = Effect.fn("querySceneGraphNode")(functi
 export const querySceneGraphNode = async (
   context: RokuContext,
   nodeName: string,
-): Promise<string> => await Effect.runPromise(querySceneGraphNodeEffect(context, nodeName));
+): Promise<string> => await runRokit(querySceneGraphNodeEffect(context, nodeName));
 
 export const assertSceneGraphNodeEffect = Effect.fn("assertSceneGraphNode")(function* (
   context: RokuContext,
@@ -136,8 +135,7 @@ export const assertSceneGraphNode = async (
   context: RokuContext,
   nodeName: string,
   expectation: NodeExpectation,
-): Promise<void> =>
-  await Effect.runPromise(assertSceneGraphNodeEffect(context, nodeName, expectation));
+): Promise<void> => await runRokit(assertSceneGraphNodeEffect(context, nodeName, expectation));
 
 export const waitForSceneGraphNodeEffect = Effect.fn("waitForSceneGraphNode")(function* (
   context: RokuContext,
@@ -185,7 +183,7 @@ export const waitForSceneGraphNode = async (
   expectation: NodeExpectation,
   timeoutMs = 30_000,
 ): Promise<void> =>
-  await Effect.runPromise(waitForSceneGraphNodeEffect(context, nodeName, expectation, timeoutMs));
+  await runRokit(waitForSceneGraphNodeEffect(context, nodeName, expectation, timeoutMs));
 
 export const waitForSceneGraphAssertionEffect = Effect.fn("waitForSceneGraphAssertion")(function* (
   context: RokuContext,
@@ -242,6 +240,4 @@ export const waitForSceneGraphAssertion = async (
   assertXml: SceneGraphAssertion,
   options: WaitForSceneGraphAssertionOptions = {},
 ): Promise<string> =>
-  await Effect.runPromise(
-    waitForSceneGraphAssertionEffect(context, description, assertXml, options),
-  );
+  await runRokit(waitForSceneGraphAssertionEffect(context, description, assertXml, options));

@@ -3,8 +3,6 @@ import type { Command, CommandName } from "./cli-types.js";
 
 export { commandNames };
 
-export const commandMutates = (name: CommandName): boolean => commandMetadataFor(name).mutates;
-
 export const commandRequiresTarget = (name: CommandName): boolean =>
   commandMetadataFor(name).requiresTarget;
 

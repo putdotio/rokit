@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
+import { Config, Effect, Option } from "effect";
 import { validateEcpPath } from "./ecp.js";
-import { InvalidInput, MissingPassword, MissingTarget } from "./errors.js";
+import { InvalidInput, MissingTarget } from "./errors.js";
 
 export const appDir = process.cwd();
 export const rokitDir = join(appDir, ".rokit");
@@ -20,12 +21,45 @@ export const loadLocalEnv = () => {
   }
 };
 
-export const loadEnv = (): RokitEnv => ({
-  password: process.env.ROKIT_PASSWORD ?? process.env.ROKU_DEV_PASSWORD,
-  target: process.env.ROKIT_TARGET ?? process.env.ROKU_DEV_TARGET,
-  timeoutMs: parseTimeout(process.env.ROKIT_TIMEOUT_MS),
-  username: process.env.ROKIT_USERNAME ?? "rokudev",
+const optionalString = (name: string): Config.Config<string | undefined> =>
+  Config.String(name).pipe(Config.option, Config.map(Option.getOrUndefined));
+
+const optionalStringWithFallback = (
+  name: string,
+  fallbackName: string,
+): Config.Config<string | undefined> =>
+  Config.String(name).pipe(
+    Config.orElse(() => Config.String(fallbackName)),
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  );
+
+const rokitEnvConfig = Config.all({
+  password: optionalStringWithFallback("ROKIT_PASSWORD", "ROKU_DEV_PASSWORD"),
+  target: optionalStringWithFallback("ROKIT_TARGET", "ROKU_DEV_TARGET"),
+  timeoutMs: optionalString("ROKIT_TIMEOUT_MS"),
+  username: Config.String("ROKIT_USERNAME").pipe(Config.withDefault("rokudev")),
 });
+
+export const loadEnvEffect: Effect.Effect<RokitEnv, InvalidInput> = Effect.gen(function* () {
+  const env = yield* rokitEnvConfig.pipe(
+    Effect.mapError((error) => new InvalidInput({ message: error.message })),
+  );
+
+  return { ...env, timeoutMs: yield* parseTimeout(env.timeoutMs) };
+}).pipe(Effect.withSpan("loadEnv"));
+
+const parseTimeout = (value: string | undefined): Effect.Effect<number, InvalidInput> => {
+  if (value === undefined) {
+    return Effect.succeed(10_000);
+  }
+
+  const timeout = Number(value);
+
+  return Number.isFinite(timeout) && timeout > 0
+    ? Effect.succeed(timeout)
+    : Effect.fail(new InvalidInput({ message: `Invalid ROKIT_TIMEOUT_MS: ${value}` }));
+};
 
 export const requireTarget = (env: RokitEnv): string => {
   const target = env.target?.trim();
@@ -35,16 +69,6 @@ export const requireTarget = (env: RokitEnv): string => {
   }
 
   return normalizeTarget(target);
-};
-
-export const requirePassword = (env: RokitEnv): string => {
-  const password = env.password;
-
-  if (!password) {
-    throw new MissingPassword({});
-  }
-
-  return password;
 };
 
 export const resolveOutputPath = (path: string, label: string): string => {
@@ -107,17 +131,3 @@ const normalizeTarget = (target: string) =>
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "")
     .replace(/:\d+$/, "");
-
-const parseTimeout = (value: string | undefined): number => {
-  if (value === undefined) {
-    return 10_000;
-  }
-
-  const timeout = Number(value);
-
-  if (!Number.isFinite(timeout) || timeout <= 0) {
-    fail(`Invalid ROKIT_TIMEOUT_MS: ${value}`);
-  }
-
-  return timeout;
-};

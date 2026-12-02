@@ -1,7 +1,5 @@
-import { NodeFileSystem, NodePath } from "@effect/platform-node";
-import { Effect, FileSystem, Layer, Path } from "effect";
+import { Effect, FileSystem, Path } from "effect";
 
-const nodeFileOutputLayer = Layer.merge(NodeFileSystem.layer, NodePath.layer);
 const textEncoder = new TextEncoder();
 
 export const writeTextFileEffect = Effect.fn("writeTextFile")(function* (
@@ -16,6 +14,3 @@ export const writeTextFileEffect = Effect.fn("writeTextFile")(function* (
 
   return path;
 });
-
-export const writeTextFile = async (path: string, contents: string): Promise<string> =>
-  await Effect.runPromise(Effect.provide(writeTextFileEffect(path, contents), nodeFileOutputLayer));
