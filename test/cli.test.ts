@@ -312,6 +312,19 @@ describe("rokit CLI functionality", () => {
     );
   });
 
+  it("rejects extra arguments and keeps the guard out of help", async () => {
+    const extra = await runRokitInProcess(["--output", "text", "check", "foo"]);
+
+    expect(extra.status).toBe(1);
+    expect(extra.stderr).toBe("Unexpected extra argument: foo\n");
+
+    const help = await runRokitInProcess(["check", "--help"]);
+
+    expect(help.stdout).toContain("rokit check [flags]\n");
+    expect(help.stdout).not.toContain("extra");
+    expect(help.stdout).not.toContain("[]");
+  });
+
   it("prints package output usage errors without stack traces", async () => {
     const result = await runRokitInProcess([
       "--json",

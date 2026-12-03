@@ -1,4 +1,5 @@
-import { Effect, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
+import { EcpHttpError, EcpPathError, EcpTransportError } from "./errors.js";
 import { readResponseTextEffect } from "./response-body.js";
 import type { RokuContext } from "./roku-context.js";
 import { abortSignalWithTimeout } from "./timing.js";
@@ -38,46 +39,6 @@ const remoteKeySet: ReadonlySet<string> = new Set(remoteKeys);
 
 export type RemoteKey = (typeof remoteKeys)[number] | `Lit_${string}`;
 
-class EcpTransportError extends Schema.TaggedError<
-  EcpTransportError,
-  { readonly brand: unique symbol }
->()("EcpTransportError", {
-  detail: Schema.String,
-  method: Schema.String,
-  path: Schema.String,
-}) {
-  override get message(): string {
-    return `${this.method} ${this.path} failed: ${this.detail}`;
-  }
-}
-
-class EcpHttpError extends Schema.TaggedError<EcpHttpError, { readonly brand: unique symbol }>()(
-  "EcpHttpError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    status: Schema.Finite,
-  },
-) {
-  override get message(): string {
-    return `${this.method} ${this.path} returned HTTP ${this.status}`;
-  }
-}
-
-class EcpPathError extends Schema.TaggedError<EcpPathError, { readonly brand: unique symbol }>()(
-  "EcpPathError",
-  {
-    detail: Schema.String,
-    path: Schema.String,
-  },
-) {
-  override get message(): string {
-    return this.detail;
-  }
-}
-
-export type EcpError = EcpHttpError | EcpPathError | EcpTransportError;
-
 export const fetchEcpTextEffect = Effect.fn("fetchEcpText")(function* (
   context: RokuContext,
   path: string,
@@ -95,7 +56,12 @@ export const fetchEcpUrlTextEffect = Effect.fn("fetchEcpUrlText")(function* (
   const response = yield* Effect.tryPromise({
     try: (signal) => fetch(url, { signal: abortSignalWithTimeout(signal, context.timeoutMs) }),
     catch: (error) =>
-      new EcpTransportError({ detail: formatErrorMessage(error), method: "GET", path: safePath }),
+      new EcpTransportError({
+        cause: error,
+        detail: formatErrorMessage(error),
+        method: "GET",
+        path: safePath,
+      }),
   });
 
   if (!response.ok) {
@@ -105,7 +71,12 @@ export const fetchEcpUrlTextEffect = Effect.fn("fetchEcpUrlText")(function* (
   return yield* readResponseTextEffect(
     response,
     (error) =>
-      new EcpTransportError({ detail: formatErrorMessage(error), method: "GET", path: safePath }),
+      new EcpTransportError({
+        cause: error,
+        detail: formatErrorMessage(error),
+        method: "GET",
+        path: safePath,
+      }),
   );
 });
 
@@ -126,7 +97,12 @@ const postEcpUrlEffect = Effect.fn("postEcpUrl")(function* (
         signal: abortSignalWithTimeout(signal, context.timeoutMs),
       }),
     catch: (error) =>
-      new EcpTransportError({ detail: formatErrorMessage(error), method: "POST", path }),
+      new EcpTransportError({
+        cause: error,
+        detail: formatErrorMessage(error),
+        method: "POST",
+        path,
+      }),
   });
 
   if (!response.ok) {
@@ -152,15 +128,14 @@ export const postLaunchEffect = Effect.fn("postLaunch")(function* (context: Roku
       }),
     catch: (error) =>
       new EcpTransportError({
+        cause: error,
         detail: formatErrorMessage(error),
         method: "POST",
         path: url.pathname,
       }),
   }).pipe(
     Effect.catchTag("EcpTransportError", (error) =>
-      isIgnoredLaunchTransportError(error.detail.toLowerCase())
-        ? Effect.undefined
-        : Effect.fail(error),
+      isLaunchConnectionDrop(error.cause) ? Effect.undefined : Effect.fail(error),
     ),
   );
 
@@ -258,8 +233,36 @@ const rejectUnsafeInput = (value: string, label: string): void => {
   }
 };
 
-const isIgnoredLaunchTransportError = (detail: string): boolean =>
-  detail.includes("abort") || detail.includes("timeout") || detail.includes("fetch failed");
+const launchDropErrorNames: ReadonlySet<string> = new Set(["AbortError", "TimeoutError"]);
+
+const launchDropErrorCodes: ReadonlySet<string> = new Set(["ECONNRESET", "UND_ERR_SOCKET"]);
+
+const NamedFailure = Schema.Struct({ name: Schema.String });
+
+const CodedFailure = Schema.Struct({ code: Schema.String });
+
+const CausedFailure = Schema.Struct({ cause: Schema.Unknown });
+
+const failureName = (error: unknown): string | undefined =>
+  Option.getOrUndefined(Schema.decodeUnknownOption(NamedFailure)(error))?.name;
+
+const failureCode = (error: unknown): string | undefined =>
+  Option.getOrUndefined(Schema.decodeUnknownOption(CodedFailure)(error))?.code;
+
+const failureCause = (error: unknown): unknown =>
+  Option.getOrUndefined(Schema.decodeUnknownOption(CausedFailure)(error))?.cause;
+
+const isLaunchConnectionDrop = (error: unknown): boolean => {
+  const name = failureName(error);
+
+  if (name !== undefined && launchDropErrorNames.has(name)) {
+    return true;
+  }
+
+  const code = failureCode(failureCause(error)) ?? failureCode(error);
+
+  return code !== undefined && launchDropErrorCodes.has(code);
+};
 
 const formatErrorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);

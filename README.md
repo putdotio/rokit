@@ -65,7 +65,11 @@ printf '{"command":"press","keys":["Back"]}' | pnpm exec rokit --input-json -
 - Output is JSON when stdout is not a TTY, unless you pass `--output text`.
 - `--input-json` also carries literal values that look like flags.
 - Waits poll inside one timeout budget. On expiry they report the last
-  completed observation and reject late success.
+  completed observation and reject late success. An ECP 4xx response other
+  than 408 or 429 fails the wait at once, and stops `press --until-node`.
+- `launch` fails at once when the connection is refused or the host is
+  unreachable. A timeout or dropped connection counts as sent, and the
+  active-app wait then decides.
 - Bounded navigation: `press Down --until-node videoPlayerScreen --until-state visible --max 8`.
 - `--dry-run` validates a mutating command without touching the device or files.
 - Output paths must stay inside the current directory.

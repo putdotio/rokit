@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import type { Command, CommandResult } from "./cli-types.js";
 import { pressKeyEffect } from "./app-control.js";
 import { formatNodeData } from "./node-condition.js";
+import { isPermanentEcpFailure } from "./errors.js";
 import type { RokitError } from "./errors.js";
 import type { RokuContext } from "./roku-context.js";
 import { assertSceneGraphNodeEffect, waitForSceneGraphNodeEffect } from "./scenegraph-query.js";
@@ -48,7 +49,9 @@ export const runPressCommandEffect: (
       const assertionPassed = yield* assertion.pipe(
         Effect.matchEffect({
           onFailure: (error) =>
-            attempts >= command.args.maxAttempts ? Effect.fail(error) : Effect.succeed(false),
+            attempts >= command.args.maxAttempts || isPermanentEcpFailure(error)
+              ? Effect.fail(error)
+              : Effect.succeed(false),
           onSuccess: () => Effect.succeed(true),
         }),
       );

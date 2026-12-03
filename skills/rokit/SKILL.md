@@ -18,7 +18,10 @@ description: Drive Roku devices with rokit when testing, sideloading, or debuggi
 5. For state, use `rokit snapshot`; for review artifacts, `rokit proof
    <output-dir>`.
 6. After launch, use `wait-ready` when the app can race ECP or SceneGraph
-   readiness. Navigate with `press --until-node`.
+   readiness. Navigate with `press --until-node`. Waits poll through
+   transport errors and 5xx, but stop at once on other 4xx responses, and
+   `launch` fails at once when the connection is refused or the host is
+   unreachable.
 7. For crashes, start `rokit console` before you reproduce. See
    [`references/debugging.md`](references/debugging.md) for console capture
    and debug-server commands.

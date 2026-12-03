@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { queryEcpEffect } from "./app-control.js";
 import { ecpUrl, fetchEcpUrlTextEffect } from "./ecp.js";
-import { normalizeError } from "./errors.js";
+import { isPermanentEcpFailure, normalizeError } from "./errors.js";
 import { attemptEffect, pollDone, pollPending, pollUntilEffect } from "./polling.js";
 import { failRokit, syncRokit } from "./rokit-effect.js";
 import type { RokuContext } from "./roku-context.js";
@@ -68,6 +68,10 @@ export const querySceneGraphEffect = Effect.fn("querySceneGraph")(function* (
       lastXml = xml;
       lastMissingAppNode = complete && !hasAppNode;
     } else {
+      if (isPermanentEcpFailure(result.error)) {
+        return yield* result.error;
+      }
+
       lastError = result.error.message;
       lastXml = "";
       lastMissingAppNode = false;
@@ -147,13 +151,21 @@ export const waitForSceneGraphNodeEffect = Effect.fn("waitForSceneGraphNode")(fu
     initialState,
     intervalMs: defaultPollIntervalMs,
     poll: (state) =>
-      attemptEffect(assertSceneGraphNodeEffect(context, nodeName, expectation)).pipe(
-        Effect.map((assertion) =>
-          assertion.status === "ok"
-            ? pollDone(undefined)
-            : pollPending({ ...state, lastError: assertion.error.message }),
-        ),
-      ),
+      Effect.gen(function* () {
+        const assertion = yield* attemptEffect(
+          assertSceneGraphNodeEffect(context, nodeName, expectation),
+        );
+
+        if (assertion.status === "ok") {
+          return pollDone(undefined);
+        }
+
+        if (isPermanentEcpFailure(assertion.error)) {
+          return yield* assertion.error;
+        }
+
+        return pollPending({ ...state, lastError: assertion.error.message });
+      }),
     timeout: (state) => {
       const suffix = state.lastError ? `; last observation: ${state.lastError}` : "";
 
@@ -185,21 +197,32 @@ export const waitForSceneGraphAssertionEffect = Effect.fn("waitForSceneGraphAsse
     initialState,
     intervalMs: pollIntervalMs,
     poll: (state) =>
-      attemptEffect(
-        querySceneGraphEffect(context, { source: options.source }).pipe(
-          Effect.tap((xml) =>
-            syncRokit(() => {
-              assertXml(xml);
-            }),
-          ),
-        ),
-      ).pipe(
-        Effect.map((result) =>
-          result.status === "ok"
-            ? pollDone(result.value)
-            : pollPending({ ...state, lastError: result.error.message }),
-        ),
-      ),
+      Effect.gen(function* () {
+        const query = yield* attemptEffect(
+          queryEcpEffect(context, sceneGraphPaths[options.source ?? "sgnodes"]),
+        );
+
+        if (query.status === "failed") {
+          if (isPermanentEcpFailure(query.error)) {
+            return yield* query.error;
+          }
+
+          return pollPending({
+            ...state,
+            lastError: `SceneGraph query failed: ${query.error.message}`,
+          });
+        }
+
+        const assertion = yield* attemptEffect(
+          syncRokit(() => {
+            assertXml(query.value);
+          }),
+        );
+
+        return assertion.status === "ok"
+          ? pollDone(query.value)
+          : pollPending({ ...state, lastError: assertion.error.message });
+      }),
     timeout: (state) => {
       const suffix = state.lastError ? `; last observation: ${state.lastError}` : "";
 
