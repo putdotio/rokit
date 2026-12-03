@@ -1,4 +1,3 @@
-import { NodeServices } from "@effect/platform-node";
 import type { FileSystem, Path } from "effect";
 import { Effect } from "effect";
 import type { Command, CommandResult } from "./cli-types.js";
@@ -22,9 +21,6 @@ export const dryRunCommandEffect: (
 
     return dryRunResult(command.name, yield* dryRunDataEffect(command));
   });
-
-export const dryRunCommand = async (command: Command): Promise<CommandResult | undefined> =>
-  await Effect.runPromise(dryRunCommandEffect(command).pipe(Effect.provide(NodeServices.layer)));
 
 const dryRunResult = (command: string, data: unknown): CommandResult => ({
   command,

@@ -11,9 +11,6 @@ export const nodeConditionStates: readonly ["visible", "hidden", "absent", "text
 
 export type NodeConditionState = (typeof nodeConditionStates)[number];
 
-export const isNodeConditionState = (value: string): value is NodeConditionState =>
-  nodeConditionStates.some((state) => state === value);
-
 export const buildNodeCondition = (
   commandName: string,
   nodeName: string,

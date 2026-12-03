@@ -1,6 +1,5 @@
 import { existsSync } from "node:fs";
-import { NodeFileSystem, NodePath } from "@effect/platform-node";
-import { Effect, FileSystem, Layer, Path } from "effect";
+import { Effect, FileSystem, Path } from "effect";
 import type { PlatformError } from "effect/PlatformError";
 import JSZip from "jszip";
 import { rokuDeploy } from "roku-deploy";
@@ -12,6 +11,7 @@ import {
   packageRulesIncludePath,
 } from "./package-path-rules.js";
 import type { PackageRootSpec } from "./package-path-rules.js";
+import { runRokit, runRokitSync } from "./rokit-effect.js";
 
 export type PackageResult = {
   readonly path: string;
@@ -41,7 +41,6 @@ export type PackageZipResult = {
 
 const requiredDefaultPackageRoots = new Set<string>(["manifest"]);
 const deterministicPackageDate = new Date("2020-01-01T00:00:00Z");
-const nodePackageLayer = Layer.merge(NodeFileSystem.layer, NodePath.layer);
 
 export const packageChannelEffect = Effect.fn("packageChannel")(function* (
   outputPath: string,
@@ -191,19 +190,15 @@ export const createPackageZipEffect = Effect.fn("createPackageZip")(function* (
 export const packageChannel = async (
   outputPath: string,
   rootDir?: string,
-): Promise<PackageResult> =>
-  await Effect.runPromise(provideNodePackage(packageChannelEffect(outputPath, rootDir)));
+): Promise<PackageResult> => await runRokit(packageChannelEffect(outputPath, rootDir));
 
 export const resolvePackageOutputPath = (outputPath: string, rootDir?: string): string =>
-  Effect.runSync(provideNodePackage(resolvePackageOutputPathEffect(outputPath, rootDir)));
+  runRokitSync(resolvePackageOutputPathEffect(outputPath, rootDir));
 
 export const resolveSafePackageOutputPath = async (
   outputPath: string,
   rootDir?: string,
-): Promise<string> =>
-  await Effect.runPromise(
-    provideNodePackage(resolveSafePackageOutputPathEffect(outputPath, rootDir)),
-  );
+): Promise<string> => await runRokit(resolveSafePackageOutputPathEffect(outputPath, rootDir));
 
 export const resolveSafePackageOutputPathEffect = Effect.fn("resolveSafePackageOutputPath")(
   function* (outputPath: string, rootDir?: string) {
@@ -217,7 +212,7 @@ export const resolveSafePackageOutputPathEffect = Effect.fn("resolveSafePackageO
 );
 
 export const createPackageZip = async (options: PackageZipOptions): Promise<PackageZipResult> =>
-  await Effect.runPromise(provideNodePackage(createPackageZipEffect(options)));
+  await runRokit(createPackageZipEffect(options));
 
 const collectPackageZipFiles: (
   rootDir: string,
@@ -559,10 +554,6 @@ const resolveRealOutputCandidatePath = Effect.fn("resolveRealOutputCandidatePath
 
   return path.join(realAncestor, ...pendingSegments);
 });
-
-const provideNodePackage = <A, E>(
-  effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>,
-): Effect.Effect<A, E> => Effect.provide(effect, nodePackageLayer);
 
 const packageOptionsEffect = Effect.fn("packageOptions")(function* (
   outputPath: string,

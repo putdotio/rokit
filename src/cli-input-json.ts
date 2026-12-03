@@ -4,7 +4,6 @@ import {
   defaultDebugCommandDurationMs,
   defaultDebugCommandIdleTimeoutMs,
 } from "./cli-defaults.js";
-import { commandNames } from "./cli-command-metadata.js";
 import type { Command } from "./cli-types.js";
 import {
   parseJsonRecordEffect,
@@ -23,8 +22,6 @@ import { buildDebugCommandEffect } from "./debug.js";
 import type { RokitError } from "./errors.js";
 import { failRokit, syncRokit } from "./rokit-effect.js";
 import { rejectUnsafeEcpPath } from "./runtime.js";
-
-export const inputJsonCommandNames: ReadonlyArray<string> = commandNames;
 
 export const parseInputJsonEffect: (value: string) => Effect.Effect<Command, RokitError> =
   Effect.fn("parseInputJson")(function* (value) {
@@ -177,6 +174,3 @@ export const parseInputJsonEffect: (value: string) => Effect.Effect<Command, Rok
 
     return yield* failRokit(`Unknown command: ${command}`);
   });
-
-export const parseInputJson = (value: string): Command =>
-  Effect.runSync(parseInputJsonEffect(value));

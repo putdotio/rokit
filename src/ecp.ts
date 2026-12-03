@@ -146,21 +146,6 @@ export const postLaunchEffect = Effect.fn("postLaunch")(function* (context: Roku
   return yield* new EcpHttpError({ method: "POST", path: url.pathname, status: response.status });
 });
 
-export const fetchEcpText = async (context: RokuContext, path: string): Promise<string> =>
-  await Effect.runPromise(fetchEcpTextEffect(context, path));
-
-export const postEcp = async (context: RokuContext, path: string): Promise<void> => {
-  await Effect.runPromise(postEcpEffect(context, path));
-};
-
-export const postKeypress = async (context: RokuContext, key: string): Promise<void> => {
-  await Effect.runPromise(postKeypressEffect(context, key));
-};
-
-export const postLaunch = async (context: RokuContext, url: URL): Promise<void> => {
-  await Effect.runPromise(postLaunchEffect(context, url));
-};
-
 export const ecpUrl = (context: RokuContext, path: string): URL =>
   new URL(path, `http://${context.target}:${ecpPort}`);
 

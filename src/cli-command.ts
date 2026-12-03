@@ -91,14 +91,6 @@ export const parseEffectCliEffect: (
   return parsedCli;
 });
 
-export const parseEffectCli = async (argv: ReadonlyArray<string>): Promise<ParsedCli> =>
-  await Effect.runPromise(parseEffectCliEffect(argv));
-
-export const effectCliCommandNames = (): ReadonlyArray<string> =>
-  makeRokitCommand(() => Effect.void).subcommands.flatMap((group) =>
-    group.commands.map((command) => command.name),
-  );
-
 const runRokitCli = (
   argv: ReadonlyArray<string>,
   capture: (command?: Command) => Effect.Effect<void, never, RokitGlobalFlagContext>,

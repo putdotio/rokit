@@ -4,6 +4,7 @@ import { DebugPortUnavailable, normalizeError } from "./errors.js";
 import type { RokitError } from "./errors.js";
 import { fail, formatErrorMessage, rejectUnsafeInput } from "./runtime.js";
 import type { RokuContext } from "./roku-context.js";
+import { runRokit } from "./rokit-effect.js";
 
 export type RokuDebugPort = 8080 | 8085;
 
@@ -166,13 +167,12 @@ export const runDebugCommand = async (
   durationMs: number,
   idleTimeoutMs: number,
 ): Promise<DebugCommandResult> =>
-  await Effect.runPromise(runDebugCommandEffect(context, command, durationMs, idleTimeoutMs));
+  await runRokit(runDebugCommandEffect(context, command, durationMs, idleTimeoutMs));
 
 export const captureDebugConsole = async (
   context: RokuContext,
   durationMs: number,
-): Promise<DebugConsoleCapture> =>
-  await Effect.runPromise(captureDebugConsoleEffect(context, durationMs));
+): Promise<DebugConsoleCapture> => await runRokit(captureDebugConsoleEffect(context, durationMs));
 
 const debugServerCommand = (command: string, args: ReadonlyArray<string>): RokuDebugCommand => ({
   args,

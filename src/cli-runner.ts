@@ -1,4 +1,3 @@
-import { NodeServices } from "@effect/platform-node";
 import type { FileSystem, Path } from "effect";
 import { Effect } from "effect";
 import {
@@ -327,13 +326,3 @@ export const runCommandEffect: (
 
   return yield* new InvalidInput({ message: "unsupported command" });
 });
-
-export const runCommand = async (
-  context: RokuContext | undefined,
-  command: Command,
-  dryRun: boolean,
-): Promise<CommandResult> => {
-  return await Effect.runPromise(
-    runCommandEffect(context, command, dryRun).pipe(Effect.provide(NodeServices.layer)),
-  );
-};

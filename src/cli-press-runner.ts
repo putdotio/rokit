@@ -6,7 +6,6 @@ import { isPermanentEcpFailure } from "./errors.js";
 import type { RokitError } from "./errors.js";
 import type { RokuContext } from "./roku-context.js";
 import { assertSceneGraphNodeEffect, waitForSceneGraphNodeEffect } from "./scenegraph-query.js";
-import { sleepEffect } from "./timing.js";
 
 type PressCommand = Extract<Command, { readonly name: "press" }>;
 
@@ -23,7 +22,7 @@ export const runPressCommandEffect: (
 
       for (const [index, key] of command.args.keys.entries()) {
         if ((index > 0 || attempts > 1) && command.args.delayMs > 0) {
-          yield* sleepEffect(command.args.delayMs);
+          yield* Effect.sleep(command.args.delayMs);
         }
 
         yield* pressKeyEffect(context, key);

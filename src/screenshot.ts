@@ -1,5 +1,4 @@
-import { NodeFileSystem, NodePath } from "@effect/platform-node";
-import { Effect, FileSystem, Layer, Path } from "effect";
+import { Effect, FileSystem, Path } from "effect";
 import type { PlatformError } from "effect/PlatformError";
 import { digestAuthHeaderEffect, parseDigestChallenge } from "./digest-auth.js";
 import { ScreenshotCaptureError } from "./errors.js";
@@ -7,14 +6,13 @@ import { readResponseBytesEffect, readResponseTextEffect } from "./response-body
 import type { RokuContext } from "./roku-context.js";
 import { maxScreenshotBytes, validateScreenshotImage } from "./screenshot-image.js";
 import { abortSignalWithTimeout } from "./timing.js";
+import { runRokit } from "./rokit-effect.js";
 
 export type ScreenshotCaptureOptions = {
   readonly attempts?: number;
   readonly retryDelayMs?: number;
   readonly tempDirPrefix?: string;
 };
-
-const nodeScreenshotLayer = Layer.merge(NodeFileSystem.layer, NodePath.layer);
 
 export const takeScreenshotEffect: (
   context: RokuContext & { readonly password: string },
@@ -354,19 +352,13 @@ export const captureScreenshotEffect: (
 export const takeScreenshot = async (
   context: RokuContext & { readonly password: string },
   outputPath: string,
-): Promise<string> =>
-  await Effect.runPromise(
-    Effect.provide(takeScreenshotEffect(context, outputPath), nodeScreenshotLayer),
-  );
+): Promise<string> => await runRokit(takeScreenshotEffect(context, outputPath));
 
 export const captureScreenshot = async (
   context: RokuContext & { readonly password: string },
   outputPath: string,
   options: ScreenshotCaptureOptions = {},
-): Promise<string> =>
-  await Effect.runPromise(
-    Effect.provide(captureScreenshotEffect(context, outputPath, options), nodeScreenshotLayer),
-  );
+): Promise<string> => await runRokit(captureScreenshotEffect(context, outputPath, options));
 
 const firstExistingPath: (
   paths: ReadonlyArray<string>,

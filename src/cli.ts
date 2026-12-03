@@ -9,10 +9,11 @@ import { inferErrorOutputMode } from "./cli-options.js";
 import { printError, printResult } from "./cli-output.js";
 import { runCommandEffect } from "./cli-runner.js";
 import type { Command, OutputMode, ParsedCli } from "./cli-types.js";
-import { InvalidInput, normalizeError, renderError } from "./errors.js";
+import { InvalidInput, renderError } from "./errors.js";
 import type { RokitError } from "./errors.js";
 import type { RokuContext } from "./roku-context.js";
-import { loadEnv, loadLocalEnv, requireTarget } from "./runtime.js";
+import { syncRokit } from "./rokit-effect.js";
+import { loadEnvEffect, loadLocalEnv, requireTarget } from "./runtime.js";
 
 export const mainEffect = Effect.fn("mainEffect")(function* (
   argv: ReadonlyArray<string> = process.argv.slice(2),
@@ -95,20 +96,16 @@ const loadContextEffect: (
       return undefined;
     }
 
-    return yield* Effect.try({
-      try: () => {
-        loadLocalEnv();
-        const env = loadEnv();
+    yield* syncRokit(loadLocalEnv);
+    const env = yield* loadEnvEffect;
+    const target = yield* syncRokit(() => requireTarget(env));
 
-        return {
-          password: env.password,
-          target: requireTarget(env),
-          timeoutMs: env.timeoutMs,
-          username: env.username,
-        };
-      },
-      catch: normalizeError,
-    });
+    return {
+      password: env.password,
+      target,
+      timeoutMs: env.timeoutMs,
+      username: env.username,
+    };
   },
 );
 

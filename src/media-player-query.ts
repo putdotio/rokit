@@ -4,7 +4,7 @@ import { readMediaPlayerInfo } from "./media-player.js";
 import type { MediaPlayerInfo, MediaPlayerState } from "./media-player.js";
 import { WaitTimeout, isPermanentEcpFailure } from "./errors.js";
 import { attemptEffect, pollDone, pollPending, pollUntilEffect } from "./polling.js";
-import { failRokit } from "./rokit-effect.js";
+import { failRokit, runRokit } from "./rokit-effect.js";
 import type { RokuContext } from "./roku-context.js";
 
 type MediaPlayerPollState = {
@@ -21,7 +21,7 @@ export const queryMediaPlayerXmlEffect = Effect.fn("queryMediaPlayerXml")(functi
 });
 
 export const queryMediaPlayerXml = async (context: RokuContext): Promise<string> =>
-  await Effect.runPromise(queryMediaPlayerXmlEffect(context));
+  await runRokit(queryMediaPlayerXmlEffect(context));
 
 export const queryMediaPlayerEffect = Effect.fn("queryMediaPlayer")(function* (
   context: RokuContext,
@@ -32,7 +32,7 @@ export const queryMediaPlayerEffect = Effect.fn("queryMediaPlayer")(function* (
 });
 
 export const queryMediaPlayer = async (context: RokuContext): Promise<MediaPlayerInfo> =>
-  await Effect.runPromise(queryMediaPlayerEffect(context));
+  await runRokit(queryMediaPlayerEffect(context));
 
 export const queryMediaPlayerXmlSafeEffect = Effect.fn("queryMediaPlayerXmlSafe")(function* (
   context: RokuContext,
@@ -44,7 +44,7 @@ export const queryMediaPlayerXmlSafeEffect = Effect.fn("queryMediaPlayerXmlSafe"
 });
 
 export const queryMediaPlayerXmlSafe = async (context: RokuContext): Promise<string | undefined> =>
-  await Effect.runPromise(queryMediaPlayerXmlSafeEffect(context));
+  await runRokit(queryMediaPlayerXmlSafeEffect(context));
 
 export const queryMediaPlayerSafeEffect = Effect.fn("queryMediaPlayerSafe")(function* (
   context: RokuContext,
@@ -56,8 +56,7 @@ export const queryMediaPlayerSafeEffect = Effect.fn("queryMediaPlayerSafe")(func
 
 export const queryMediaPlayerSafe = async (
   context: RokuContext,
-): Promise<MediaPlayerInfo | undefined> =>
-  await Effect.runPromise(queryMediaPlayerSafeEffect(context));
+): Promise<MediaPlayerInfo | undefined> => await runRokit(queryMediaPlayerSafeEffect(context));
 
 export const assertMediaPlayerContainerEffect = Effect.fn("assertMediaPlayerContainer")(function* (
   context: RokuContext,
@@ -78,7 +77,7 @@ export const assertMediaPlayerContainer = async (
   context: RokuContext,
   expectedContainer: string,
 ): Promise<MediaPlayerInfo> =>
-  await Effect.runPromise(assertMediaPlayerContainerEffect(context, expectedContainer));
+  await runRokit(assertMediaPlayerContainerEffect(context, expectedContainer));
 
 export const waitForMediaPlayerStateEffect = Effect.fn("waitForMediaPlayerState")(function* (
   context: RokuContext,
@@ -126,4 +125,4 @@ export const waitForMediaPlayerState = async (
   expectedState: MediaPlayerState,
   timeoutMs = 10_000,
 ): Promise<MediaPlayerInfo> =>
-  await Effect.runPromise(waitForMediaPlayerStateEffect(context, expectedState, timeoutMs));
+  await runRokit(waitForMediaPlayerStateEffect(context, expectedState, timeoutMs));

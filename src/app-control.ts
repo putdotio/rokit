@@ -8,7 +8,7 @@ import {
 } from "./ecp.js";
 import { WaitTimeout, isPermanentEcpFailure, normalizeError } from "./errors.js";
 import { attemptEffect, pollDone, pollPending, pollUntilEffect } from "./polling.js";
-import { syncRokit } from "./rokit-effect.js";
+import { runRokit, syncRokit } from "./rokit-effect.js";
 import type { RokuContext } from "./roku-context.js";
 import { readActiveApp } from "./xml.js";
 import type { ActiveApp } from "./xml.js";
@@ -29,7 +29,7 @@ export const queryActiveAppEffect = Effect.fn("queryActiveApp")(function* (conte
 });
 
 export const queryActiveApp = async (context: RokuContext): Promise<ActiveApp> =>
-  await Effect.runPromise(queryActiveAppEffect(context));
+  await runRokit(queryActiveAppEffect(context));
 
 export const waitForActiveAppEffect = Effect.fn("waitForActiveApp")(function* (
   context: RokuContext,
@@ -75,7 +75,7 @@ export const waitForActiveApp = async (
   context: RokuContext,
   appId: string,
   timeoutMs = 10_000,
-): Promise<ActiveApp> => await Effect.runPromise(waitForActiveAppEffect(context, appId, timeoutMs));
+): Promise<ActiveApp> => await runRokit(waitForActiveAppEffect(context, appId, timeoutMs));
 
 export const launchAppEffect = Effect.fn("launchApp")(function* (
   context: RokuContext,
@@ -99,15 +99,14 @@ export const launchApp = async (
   appId: string,
   params: ReadonlyMap<string, string> = new Map(),
   timeoutMs?: number,
-): Promise<ActiveApp> =>
-  await Effect.runPromise(launchAppEffect(context, appId, params, timeoutMs));
+): Promise<ActiveApp> => await runRokit(launchAppEffect(context, appId, params, timeoutMs));
 
 export const pressKeyEffect = Effect.fn("pressKey")(function* (context: RokuContext, key: string) {
   yield* postKeypressEffect(context, key).pipe(Effect.mapError(normalizeError));
 });
 
 export const pressKey = async (context: RokuContext, key: string): Promise<void> => {
-  await Effect.runPromise(pressKeyEffect(context, key));
+  await runRokit(pressKeyEffect(context, key));
 };
 
 export const queryEcpEffect = Effect.fn("queryEcp")(function* (context: RokuContext, path: string) {
@@ -120,4 +119,4 @@ export const queryEcpEffect = Effect.fn("queryEcp")(function* (context: RokuCont
 });
 
 export const queryEcp = async (context: RokuContext, path: string): Promise<string> =>
-  await Effect.runPromise(queryEcpEffect(context, path));
+  await runRokit(queryEcpEffect(context, path));

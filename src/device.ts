@@ -6,6 +6,7 @@ import { normalizeError } from "./errors.js";
 import type { RokuContext } from "./roku-context.js";
 import { abortSignalWithTimeout } from "./timing.js";
 import { readXmlTag } from "./xml.js";
+import { runRokit } from "./rokit-effect.js";
 
 export type DeviceSummary = {
   readonly ecp: string;
@@ -33,7 +34,7 @@ export const checkDeviceEffect = Effect.fn("checkDevice")(function* (context: Ro
 });
 
 export const checkDevice = async (context: RokuContext): Promise<DeviceSummary> =>
-  await Effect.runPromise(checkDeviceEffect(context));
+  await runRokit(checkDeviceEffect(context));
 
 export const getDeviceInfoEffect = Effect.fn("getDeviceInfo")(function* (context: RokuContext) {
   return yield* Effect.tryPromise({
@@ -49,7 +50,7 @@ export const getDeviceInfoEffect = Effect.fn("getDeviceInfo")(function* (context
 });
 
 export const getDeviceInfo = async (context: RokuContext): Promise<DeviceInfo> =>
-  await Effect.runPromise(getDeviceInfoEffect(context));
+  await runRokit(getDeviceInfoEffect(context));
 
 const fetchInstallerStatusEffect = Effect.fn("fetchInstallerStatus")(function* (
   context: RokuContext,
