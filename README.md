@@ -63,12 +63,17 @@ printf '{"command":"press","keys":["Back"]}' | pnpm exec rokit --input-json -
 ```
 
 - Output is JSON when stdout is not a TTY, unless you pass `--output text`.
+- JSON errors carry `error.code`, the failure's tag such as `EcpHttpError`,
+  `WaitTimeout` or `InvalidInput`, and so do the failed reads inside
+  `snapshot` and `proof`. Library callers get the same exported error classes;
+  file failures are Effect's `PlatformError`.
 - `--input-json` also carries literal values that look like flags.
 - Waits poll inside one timeout budget. On expiry they report the last
   completed observation and reject late success. An ECP 4xx response other
   than 408 or 429 fails the wait at once, and stops `press --until-node`.
-- `launch` fails at once when the connection is refused or the host is
-  unreachable. A timeout or dropped connection counts as sent, and the
+- `launch` waits up to `--timeout-ms` (default 10000) for the app to come to
+  the foreground. It fails at once when the connection is refused or the host
+  is unreachable. A timeout or dropped connection counts as sent, and the
   active-app wait then decides.
 - Bounded navigation: `press Down --until-node videoPlayerScreen --until-state visible --max 8`.
 - `--dry-run` validates a mutating command without touching the device or files.

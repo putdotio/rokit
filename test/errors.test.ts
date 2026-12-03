@@ -4,9 +4,11 @@ import {
   DebugPortUnavailable,
   InvalidInput,
   MissingTarget,
+  PackageZipError,
   normalizeError,
   renderError,
 } from "../src/errors.js";
+import { observeRokitEffect } from "../src/observation.js";
 
 describe("rokit errors", () => {
   it.effect("renders schema-backed CLI errors", () =>
@@ -26,6 +28,28 @@ describe("rokit errors", () => {
 
       assert.strictEqual(normalized._tag, "UnexpectedRokitFailure");
       assert.strictEqual(normalized.message, "network failed");
+    }),
+  );
+
+  it.effect("keeps typed rokit failures for callers and JSON error codes", () =>
+    Effect.sync(() => {
+      const normalized = normalizeError(new PackageZipError({ detail: "manifest missing" }));
+
+      assert.strictEqual(normalized._tag, "PackageZipError");
+      assert.strictEqual(normalized.message, "manifest missing");
+    }),
+  );
+
+  it.effect("tags failed observations with the error code", () =>
+    Effect.gen(function* () {
+      const observation = yield* observeRokitEffect(
+        Effect.fail(new PackageZipError({ detail: "manifest missing" })),
+      );
+
+      assert.deepStrictEqual(observation, {
+        error: { code: "PackageZipError", message: "manifest missing" },
+        status: "failed",
+      });
     }),
   );
 });

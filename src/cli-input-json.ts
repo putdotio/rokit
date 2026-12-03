@@ -110,6 +110,7 @@ export const parseInputJsonEffect: (value: string) => Effect.Effect<Command, Rok
         args: {
           appId: yield* readStringEffect(parsed, "appId"),
           params: yield* readStringMapEffect(parsed, "params"),
+          timeoutMs: yield* readOptionalNumberEffect(parsed, "timeoutMs"),
         },
         name: "launch",
       };

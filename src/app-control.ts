@@ -6,9 +6,9 @@ import {
   postLaunchEffect,
   validateEcpPath,
 } from "./ecp.js";
-import { isPermanentEcpFailure, normalizeError } from "./errors.js";
+import { WaitTimeout, isPermanentEcpFailure, normalizeError } from "./errors.js";
 import { attemptEffect, pollDone, pollPending, pollUntilEffect } from "./polling.js";
-import { failRokit, syncRokit } from "./rokit-effect.js";
+import { syncRokit } from "./rokit-effect.js";
 import type { RokuContext } from "./roku-context.js";
 import { readActiveApp } from "./xml.js";
 import type { ActiveApp } from "./xml.js";
@@ -63,7 +63,9 @@ export const waitForActiveAppEffect = Effect.fn("waitForActiveApp")(function* (
       const last = state.lastApp ? `${state.lastApp.id} ${state.lastApp.name}` : "unknown";
       const errorSuffix = state.lastError ? `; last ECP error: ${state.lastError}` : "";
 
-      return failRokit(`expected active app ${appId}, got ${last}${errorSuffix}`);
+      return Effect.fail(
+        new WaitTimeout({ message: `expected active app ${appId}, got ${last}${errorSuffix}` }),
+      );
     },
     timeoutMs,
   });
@@ -79,6 +81,7 @@ export const launchAppEffect = Effect.fn("launchApp")(function* (
   context: RokuContext,
   appId: string,
   params: ReadonlyMap<string, string> = new Map(),
+  timeoutMs?: number,
 ) {
   const url = ecpUrl(context, `/launch/${encodeURIComponent(appId)}`);
 
@@ -88,14 +91,16 @@ export const launchAppEffect = Effect.fn("launchApp")(function* (
 
   yield* postLaunchEffect(context, url).pipe(Effect.mapError(normalizeError));
 
-  return yield* waitForActiveAppEffect(context, appId);
+  return yield* waitForActiveAppEffect(context, appId, timeoutMs);
 });
 
 export const launchApp = async (
   context: RokuContext,
   appId: string,
   params: ReadonlyMap<string, string> = new Map(),
-): Promise<ActiveApp> => await Effect.runPromise(launchAppEffect(context, appId, params));
+  timeoutMs?: number,
+): Promise<ActiveApp> =>
+  await Effect.runPromise(launchAppEffect(context, appId, params, timeoutMs));
 
 export const pressKeyEffect = Effect.fn("pressKey")(function* (context: RokuContext, key: string) {
   yield* postKeypressEffect(context, key).pipe(Effect.mapError(normalizeError));

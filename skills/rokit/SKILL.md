@@ -12,7 +12,9 @@ description: Drive Roku devices with rokit when testing, sideloading, or debuggi
    `describe`.
 2. Dry-run mutating commands such as `package`, `install`, `launch`, `press`,
    `screenshot`, or `proof` before touching a device.
-3. Trim JSON output with `--fields`.
+3. Trim JSON output with `--fields`. Branch on `error.code` in JSON
+   failures, not on message text. `WaitTimeout` means the device never
+   reached the expected state.
 4. Read artifact paths from the returned JSON. Screenshots append a timestamp
    to the requested filename.
 5. For state, use `rokit snapshot`; for review artifacts, `rokit proof
@@ -34,6 +36,7 @@ rokit --json snapshot --fields command,status,data.activeApp,data.mediaPlayer
 rokit --fields status,data.state media-player
 rokit --dry-run install artifacts/live/channel.zip
 rokit --json proof artifacts/live/proof --screenshot
+rokit launch dev --timeout-ms 20000
 rokit wait-active dev --timeout-ms 10000
 rokit wait-ready dev videoPlayerScreen visible --media-state play --timeout-ms 15000
 rokit wait-node title text "Ready"

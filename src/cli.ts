@@ -31,7 +31,7 @@ export const mainEffect = Effect.fn("mainEffect")(function* (
   ).pipe(
     Effect.catch((error) =>
       Effect.sync(() => {
-        printError(outputMode, renderError(error), fields);
+        printError(outputMode, { code: error._tag, message: renderError(error) }, fields);
         process.exitCode = 1;
       }),
     ),

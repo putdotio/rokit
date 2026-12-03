@@ -146,10 +146,12 @@ export const commandMetadata: ReadonlyArray<CommandMetadata> = [
     [
       argumentField("app-id", "string", "Roku application id."),
       optionField("param", "key=value", "Launch parameter.", false, true),
+      optionField("timeout-ms", "positive-integer", "Active-app wait timeout in milliseconds."),
     ],
     [
       argumentField("appId", "string", "Roku application id."),
       optionField("params", "record<string,string>", "Launch parameters."),
+      optionField("timeoutMs", "positive-integer", "Active-app wait timeout in milliseconds."),
     ],
   ),
   command(

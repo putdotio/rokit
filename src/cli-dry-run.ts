@@ -60,7 +60,11 @@ const dryRunDataEffect: (
   }
 
   if (command.name === "launch") {
-    return { appId: command.args.appId, params: Object.fromEntries(command.args.params) };
+    return {
+      appId: command.args.appId,
+      params: Object.fromEntries(command.args.params),
+      timeoutMs: command.args.timeoutMs,
+    };
   }
 
   if (command.name === "press") {

@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
 import { NodeFileSystem, NodePath } from "@effect/platform-node";
-import { Effect, FileSystem, Layer, Path, Schema } from "effect";
+import { Effect, FileSystem, Layer, Path } from "effect";
 import type { PlatformError } from "effect/PlatformError";
 import JSZip from "jszip";
 import { rokuDeploy } from "roku-deploy";
+import { PackageZipError } from "./errors.js";
 import {
   defaultPackageRoots,
   isInsidePackageRoots,
@@ -37,17 +38,6 @@ export type PackageZipResult = {
   readonly files: ReadonlyArray<string>;
   readonly path: string;
 };
-
-class PackageZipError extends Schema.TaggedError<
-  PackageZipError,
-  { readonly brand: unique symbol }
->()("PackageZipError", {
-  detail: Schema.String,
-}) {
-  override get message(): string {
-    return this.detail;
-  }
-}
 
 const requiredDefaultPackageRoots = new Set<string>(["manifest"]);
 const deterministicPackageDate = new Date("2020-01-01T00:00:00Z");

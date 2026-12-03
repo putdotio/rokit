@@ -1,7 +1,8 @@
 import { NodeFileSystem, NodePath } from "@effect/platform-node";
-import { Effect, FileSystem, Layer, Path, Schema } from "effect";
+import { Effect, FileSystem, Layer, Path } from "effect";
 import type { PlatformError } from "effect/PlatformError";
 import { digestAuthHeaderEffect, parseDigestChallenge } from "./digest-auth.js";
+import { ScreenshotCaptureError } from "./errors.js";
 import { readResponseBytesEffect, readResponseTextEffect } from "./response-body.js";
 import type { RokuContext } from "./roku-context.js";
 import { maxScreenshotBytes, validateScreenshotImage } from "./screenshot-image.js";
@@ -12,18 +13,6 @@ export type ScreenshotCaptureOptions = {
   readonly retryDelayMs?: number;
   readonly tempDirPrefix?: string;
 };
-
-class ScreenshotCaptureError extends Schema.TaggedError<
-  ScreenshotCaptureError,
-  { readonly brand: unique symbol }
->()("ScreenshotCaptureError", {
-  detail: Schema.String,
-  outputPath: Schema.String,
-}) {
-  override get message(): string {
-    return `failed to capture ${this.outputPath}: ${this.detail}`;
-  }
-}
 
 const nodeScreenshotLayer = Layer.merge(NodeFileSystem.layer, NodePath.layer);
 
