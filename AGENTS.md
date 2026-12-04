@@ -28,8 +28,7 @@ for humans and agents.
 
 ## Patterns
 
-- Effect at the runtime boundary and for reusable effectful operations. Errors
-  are schema-backed and render without stack traces.
+- Effect at the runtime boundary and for reusable effectful operations.
 - `effect/cli` `Argument` and `Flag` for command grammar before custom argv
   parsing. CLI wiring only parses and dispatches to named Roku helpers.
 - `src/roku.ts` is a compatibility barrel; implementation goes in focused
@@ -54,9 +53,6 @@ for humans and agents.
 
 The installed version's guide is `node_modules/effect/AGENTS.md`. Read it for
 the APIs the change touches; search `node_modules/effect/src` for the rest.
-
-- Effect setup: `effect-ts` skill. Skip its `effect@latest` install; keep the
-  pinned version.
 
 ## When Contracts Change
 
