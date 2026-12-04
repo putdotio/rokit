@@ -236,8 +236,8 @@ importers:
         specifier: 1.0.5
         version: 1.0.5(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.11)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(typescript@7.0.2)))(tsrs@7.1.0-beta.tsrs4)(vite-plus@1.8.0(@types/node@26.6.11)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(typescript@7.0.2))
       '@uinaf/skillcheck':
-        specifier: 1.7.8
-        version: 1.7.8
+        specifier: 1.7.9
+        version: 1.7.9
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.1(@vitest/browser@5.1.1)(vitest@5.1.1)
@@ -927,8 +927,8 @@ packages:
     resolution: {integrity: sha512-TTxW9K2E6vwUURvW307BXlvgqSRTxIzaaH9CQNitNP1IozwvSjLWnAAm75fK2FShisZF3SJSIiRYKKBwYzeSZA==}
     engines: {node: '>=20.19.0'}
 
-  '@uinaf/skillcheck@1.7.8':
-    resolution: {integrity: sha512-KFEwB4U3U1LY9gllzMbSslaw1UaU1dgRQZ/lJRpFCYRsp2yzptfYHaRcxyzJVxD2qRlJLecLm/96uPnNmb3eaA==}
+  '@uinaf/skillcheck@1.7.9':
+    resolution: {integrity: sha512-gu2mX3Q1ulDweNjko7kf6cI73U58juf0z72MgGvysG9CWu7sUGxCIdRprqdX7eA+HLcXGzXcgCOkuhvQoMUmJg==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
@@ -2163,7 +2163,7 @@ snapshots:
 
   '@uinaf/oxlint-plugin-no-comments@1.2.0': {}
 
-  '@uinaf/skillcheck@1.7.8': {}
+  '@uinaf/skillcheck@1.7.9': {}
 
   '@vitest/browser-preview@5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(typescript@7.0.2))(vitest@5.1.1)':
     dependencies:
