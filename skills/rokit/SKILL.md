@@ -28,6 +28,10 @@ description: Drive Roku devices with rokit when testing, sideloading, or debuggi
    [`references/debugging.md`](references/debugging.md) for console capture
    and debug-server commands.
 
+Done when a non-dry-run command succeeds against the target Roku and its proof
+or screenshot artifact exists. `--dry-run` proves command contracts only, not
+device behavior.
+
 ## Common Commands
 
 ```bash

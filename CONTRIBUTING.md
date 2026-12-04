@@ -30,8 +30,8 @@ ROKIT_TARGET=<roku-ip> node dist/rokit.mjs press Info Back
 ```
 
 Keep device IPs, passwords, and account data in your shell or a gitignored env
-file. The CLI reads `.rokit/.env`; `live:probe` also reads `.env` and
-`.env.local`. Start from `.env.example`.
+file. The CLI reads `.rokit/.env`; `live:smoke` and `live:probe` also read
+`.env` and `.env.local`. Start from `.env.example`.
 
 ## Pull Requests
 
