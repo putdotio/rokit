@@ -7,7 +7,7 @@ overrides:
 
 allowBuilds:
   "@parcel/watcher": true
-  # skillcheck lint needs no optional-dep build scripts (eval-only deps).
+  # skill lint needs no optional-dep build scripts (eval-only deps).
   "@playwright/browser-chromium": false
   "@swc/core": false
   esbuild: false
