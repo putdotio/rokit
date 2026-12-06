@@ -103,6 +103,7 @@ await assertSceneGraphNode(context, "videoPlayerScreen", { state: "visible" });
 
 ## Docs
 
+- [Architecture](./docs/architecture.md)
 - [Contributing](./CONTRIBUTING.md)
 - [Agent guide](./AGENTS.md)
 - [rokit skill](./skills/rokit/SKILL.md)

@@ -28,6 +28,8 @@ for humans and agents.
 
 ## Patterns
 
+- Architecture and protocol boundaries: [docs/architecture.md](docs/architecture.md).
+
 - Effect at the runtime boundary and for reusable effectful operations.
 - `effect/cli` `Argument` and `Flag` for command grammar before custom argv
   parsing. CLI wiring only parses and dispatches to named Roku helpers.
