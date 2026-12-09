@@ -71,6 +71,8 @@ Which proof a change needs:
 - Docs only: `pnpm exec vp run check`, plus `pnpm exec vp run skills:lint` for
   `skills/`; no device run.
 - Source, command, env, output or export changes: `pnpm exec vp run verify`.
+- Fast unit loop: `pnpm exec vp test run --since-last-run` (re-pack and run
+  `pnpm exec vp run verify` when testing the built CLI binary in `dist/`).
 - Device-facing behavior: `verify`, then `live:smoke` (read-only) or
   `live:probe` (installs the generic probe channel).
   Both need `ROKIT_TARGET`; `live:probe` also needs `ROKIT_PASSWORD`. Names
