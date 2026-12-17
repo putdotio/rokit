@@ -23,12 +23,5 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vitest: 5.1.2
   vite-plus: 1.10.0
-peerDependencyRules:
-  allowAny:
-    - vite
-    - vitest
-  allowedVersions:
-    vite: "*"
-    vitest: "*"
 patchedDependencies:
   jpeg-js@0.4.4: patches/jpeg-js@0.4.4.patch
