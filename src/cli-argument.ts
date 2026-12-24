@@ -77,11 +77,7 @@ export const launchParamsFlag = (field: DescribedField) =>
     Flag.mapTryCatch(parseLaunchParams, formatThrownMessage),
   );
 
-export const optionToUndefined = <A>(value: Option.Option<A>): A | undefined =>
-  Option.match(value, {
-    onNone: () => undefined,
-    onSome: (inner) => inner,
-  });
+export const optionToUndefined = Option.getOrUndefined;
 
 const validateRemoteKeyArgument = (key: string): string => {
   validateRemoteKey(key);

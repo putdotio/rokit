@@ -54,7 +54,6 @@
     "skills:lint": "skillcheck lint",
     "smoke": "vp pack src/index.ts src/rokit.ts --dts && node dist/rokit.mjs --version && node dist/rokit.mjs --help >/dev/null",
     "test": "vp pack src/index.ts src/rokit.ts --dts && vp test run",
-    "typecheck": "effect-tsgo tsc --noEmit",
     "verify": "effect-tsgo vp check . && skillcheck lint && vp pack src/index.ts src/rokit.ts --dts && node dist/rokit.mjs --version && node dist/rokit.mjs --help >/dev/null && vp test run --coverage && npm pack --dry-run"
   },
   "dependencies": {
@@ -66,12 +65,12 @@
     "roku-deploy": "3.18.5"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.78.0",
+    "@effect/tsgo": "0.79.0",
     "@effect/vitest": "4.2.1",
     "@types/node": "^26.6.11",
     "@types/pngjs": "6.0.5",
     "@uinaf/agent-plugin-stuff": "4.0.0",
-    "@uinaf/oxlint-config": "1.0.5",
+    "@uinaf/oxlint-config": "1.0.6",
     "@vitest/coverage-v8": "catalog:",
     "jpeg-js": "0.4.4",
     "typescript": "^7.0.2",

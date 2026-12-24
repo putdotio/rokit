@@ -120,11 +120,7 @@ const outputModeFromOption = (value: Option.Option<string>): OutputMode | undefi
   return undefined;
 };
 
-const optionToUndefined = <A>(value: Option.Option<A>): A | undefined =>
-  Option.match(value, {
-    onNone: () => undefined,
-    onSome: (inner) => inner,
-  });
+const optionToUndefined = Option.getOrUndefined;
 
 const hasLongFlag = (argv: ReadonlyArray<string>, name: string): boolean =>
   argv.some((arg) => arg === `--${name}` || arg.startsWith(`--${name}=`));
