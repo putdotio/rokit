@@ -69,7 +69,7 @@
     "@effect/vitest": "4.2.2",
     "@types/node": "^26.6.11",
     "@types/pngjs": "6.0.5",
-    "@uinaf/agent-plugin-stuff": "4.0.0",
+    "@uinaf/agent-plugin-stuff": "5.1.4",
     "@uinaf/oxlint-config": "1.0.6",
     "@vitest/coverage-v8": "catalog:",
     "jpeg-js": "0.4.4",
