@@ -65,12 +65,12 @@
     "roku-deploy": "3.18.5"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.79.0",
+    "@effect/tsgo": "0.80.0",
     "@effect/vitest": "4.2.2",
     "@types/node": "^26.6.11",
     "@types/pngjs": "6.0.5",
     "@uinaf/agent-plugin-stuff": "5.1.4",
-    "@uinaf/oxlint-config": "1.0.6",
+    "@uinaf/oxlint-config": "1.0.7",
     "@vitest/coverage-v8": "catalog:",
     "jpeg-js": "0.4.4",
     "typescript": "^7.0.2",
