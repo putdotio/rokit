@@ -7,9 +7,8 @@ import { parseInputJsonEffect } from "./cli-input-json.js";
 import { resolveInputJsonSource } from "./cli-input-source.js";
 import { inferErrorOutputMode } from "./cli-options.js";
 import { printError, printResult } from "./cli-output.js";
-import { runCommandEffect } from "./cli-runner.js";
 import type { Command, OutputMode, ParsedCli } from "./cli-types.js";
-import { InvalidInput, renderError } from "./errors.js";
+import { InvalidInput, normalizeError, renderError } from "./errors.js";
 import type { RokitError } from "./errors.js";
 import type { RokuContext } from "./roku-context.js";
 import { syncRokit } from "./rokit-effect.js";
@@ -80,6 +79,12 @@ const runMainEffect: (
 
   const command = yield* parseCommandEffect(parsed);
   const context = yield* loadContextEffect(command, parsed.dryRun);
+
+  const { runCommandEffect } = yield* Effect.tryPromise({
+    try: () => import("./cli-runner.js"),
+    catch: normalizeError,
+  });
+
   const result = yield* runCommandEffect(context, command, parsed.dryRun);
 
   yield* Effect.sync(() => {
