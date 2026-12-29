@@ -233,8 +233,8 @@ importers:
         specifier: 6.0.5
         version: 6.0.5
       '@uinaf/agent-plugin-stuff':
-        specifier: 5.1.4
-        version: 5.1.4
+        specifier: 5.1.5
+        version: 5.1.5
       '@uinaf/oxlint-config':
         specifier: 3.0.0
         version: 3.0.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2)))(tsrs@7.1.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2))
@@ -917,8 +917,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@uinaf/agent-plugin-stuff@5.1.4':
-    resolution: {integrity: sha512-esQSbPW2GqO8FDXWbZcPSQlXDFYSXJ5kRWsFwLKR7jLYWE4HrIiHvL0uuLXm5qtsU794zotGFvPUIlAL4mrYwA==}
+  '@uinaf/agent-plugin-stuff@5.1.5':
+    resolution: {integrity: sha512-dGnk/VXcDnZrH8HCwVkd1A3NJ/54NfyJAfEDZgYEOqHUhBFWx0naelzpYjzxulLu3Myy6EjCeWpRoz/40OhuUw==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
@@ -2089,7 +2089,7 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  '@uinaf/agent-plugin-stuff@5.1.4': {}
+  '@uinaf/agent-plugin-stuff@5.1.5': {}
 
   '@uinaf/oxlint-config@3.0.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2)))(tsrs@7.1.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2))':
     dependencies:
