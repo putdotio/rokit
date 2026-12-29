@@ -236,8 +236,8 @@ importers:
         specifier: 5.1.5
         version: 5.1.5
       '@uinaf/oxlint-config':
-        specifier: 3.0.0
-        version: 3.0.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2)))(tsrs@7.1.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2))
+        specifier: 3.0.1
+        version: 3.0.1(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2)))(tsrs@7.1.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2))
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
@@ -927,8 +927,8 @@ packages:
       promptfoo:
         optional: true
 
-  '@uinaf/oxlint-config@3.0.0':
-    resolution: {integrity: sha512-HN4jo8rcvlYc/tjltgfUYpIQ+VRCsIVu8uD9UKiz3tYjuPGPA1YQyiqGpzeDM/NmMCBtFjLMXMN6Au7MKIW6vQ==}
+  '@uinaf/oxlint-config@3.0.1':
+    resolution: {integrity: sha512-sLqylh/GR6Nx4G2y7QKb4AQEAGDhR6ZOqCIriHZSmI79/zhIRWdzksHh3KzN3t7AVefiA2RZgN9o9WrF7wfOew==}
     engines: {node: ^22.18.0 || >=24.0.0}
     peerDependencies:
       oxlint: '>=1.95.0'
@@ -939,8 +939,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@uinaf/oxlint-plugin-no-comments@1.2.2':
-    resolution: {integrity: sha512-S30qH9pjcgM5Nnsap8RcYv34w+6JoKR44cYftvxLq8iaJ7hmClTdmUQ89RpaFMSq6PkN8l2ArbGfMKkhcYtGCw==}
+  '@uinaf/oxlint-plugin-no-comments@1.2.3':
+    resolution: {integrity: sha512-dL6OueD4GGSqfDesm27B3HaIIRuI4Y/qtPrIcH2XZsCoZmF1puVrK5wcfx1qlr36OQWfRwClb0INX0qXRsGHzg==}
     engines: {node: '>=20.19.0'}
 
   '@vitest/browser-preview@5.1.2':
@@ -2091,10 +2091,10 @@ snapshots:
 
   '@uinaf/agent-plugin-stuff@5.1.5': {}
 
-  '@uinaf/oxlint-config@3.0.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2)))(tsrs@7.1.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2))':
+  '@uinaf/oxlint-config@3.0.1(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2)))(tsrs@7.1.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2))':
     dependencies:
       '@cloudflare/oxlint-config': 0.4.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2)))(tsrs@7.1.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2))
-      '@uinaf/oxlint-plugin-no-comments': 1.2.2
+      '@uinaf/oxlint-plugin-no-comments': 1.2.3
     optionalDependencies:
       oxlint: 1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2))
       vite-plus: 1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2)
@@ -2103,7 +2103,7 @@ snapshots:
       - eslint-plugin-perfectionist
       - tsrs
 
-  '@uinaf/oxlint-plugin-no-comments@1.2.2': {}
+  '@uinaf/oxlint-plugin-no-comments@1.2.3': {}
 
   '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(typescript@7.1.2))(vitest@5.1.2)':
     dependencies:
