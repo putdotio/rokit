@@ -25,6 +25,11 @@ export default defineConfig({
   pack: {
     // SAFETY: npm consumers do not apply the pnpm jpeg-js decoder patch; ship the patched code.
     deps: { alwaysBundle: ["jpeg-js"], onlyBundle: ["jpeg-js"] },
+    dts: true,
+    entry: ["src/index.ts", "src/rokit.ts"],
+  },
+  staged: {
+    "*": "effect-tsgo vp check --fix",
   },
   test: {
     coverage: {
