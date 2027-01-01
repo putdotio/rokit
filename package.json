@@ -47,7 +47,6 @@
     "check": "effect-tsgo vp check .",
     "clean": "rm -rf .turbo coverage dist",
     "coverage": "vp test run --coverage",
-    "hooks:install": "git config core.hooksPath .git-hooks",
     "live:smoke": "vp pack src/index.ts src/rokit.ts --dts && node --env-file-if-exists=.env --env-file-if-exists=.env.local dist/rokit.mjs check",
     "live:probe": "scripts/live-probe.sh",
     "prepack": "vp pack src/index.ts src/rokit.ts --dts",
