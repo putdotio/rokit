@@ -4,7 +4,6 @@
 
 ```bash
 pnpm install
-pnpm exec vp run hooks:install
 ```
 
 ## Run Locally
