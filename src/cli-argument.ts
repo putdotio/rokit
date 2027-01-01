@@ -70,6 +70,7 @@ export const remoteKeyArgument = (field: DescribedField) =>
   );
 
 export const launchParamsFlag = (field: DescribedField) =>
+  // SAFETY: Roku query param values can contain "=", so split only on the first separator.
   Flag.String(field.name).pipe(
     Flag.withMetavar("key=value"),
     Flag.withDescription(field.description),

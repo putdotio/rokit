@@ -16,6 +16,7 @@ export const strictCommand = <
 ) =>
   EffectCommand.make(name, {
     ...config,
+    // SAFETY: Effect CLI leaves surplus positional arguments unconsumed by default; this filter rejects typos.
     extra: Argument.String("extra").pipe(
       Argument.variadic(),
       Argument.filter(

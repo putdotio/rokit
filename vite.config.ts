@@ -10,7 +10,6 @@ export default defineConfig({
     rules: {
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",
-      "quality/no-known-value-widening": "off",
       "quality/no-unknown-returns": "off",
       "quality/no-unsafe-dictionary-type": "off",
     },
@@ -30,6 +29,7 @@ export default defineConfig({
     ],
   },
   pack: {
+    // SAFETY: npm consumers do not apply the pnpm jpeg-js decoder patch; ship the patched code.
     deps: { alwaysBundle: ["jpeg-js"], onlyBundle: ["jpeg-js"] },
   },
   test: {
