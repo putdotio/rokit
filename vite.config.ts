@@ -31,6 +31,11 @@ export default defineConfig({
   },
   pack: {
     deps: { alwaysBundle: ["jpeg-js"], onlyBundle: ["jpeg-js"] },
+    dts: true,
+    entry: ["src/index.ts", "src/rokit.ts"],
+  },
+  staged: {
+    "*": "effect-tsgo vp check --fix",
   },
   test: {
     coverage: {

@@ -191,8 +191,8 @@ catalogs:
       version: 1.12.0
 
 overrides:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
-  vitest: 5.1.2
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vitest@*: 5.1.2
 
 patchedDependencies:
   jpeg-js@0.4.4: 912afc7ca433991bc4fdb62ba2569b5c73dfb29454942b95efe8961b279474e6
@@ -247,9 +247,6 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.1.2
-      vite:
-        specifier: npm:@voidzero-dev/vite-plus-core@8.4.5000
-        version: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(typescript@7.1.2)'
       vite-plus:
         specifier: 'catalog:'
         version: 1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(typescript@7.1.2)

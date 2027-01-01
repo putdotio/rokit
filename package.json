@@ -43,17 +43,19 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vp pack src/index.ts src/rokit.ts --dts",
-    "check": "effect-tsgo vp check .",
+    "build": "vp pack",
+    "check": "effect-tsgo vp check",
+    "format": "vp fmt",
     "clean": "rm -rf .turbo coverage dist",
     "coverage": "vp test run --coverage",
-    "live:smoke": "vp pack src/index.ts src/rokit.ts --dts && node --env-file-if-exists=.env --env-file-if-exists=.env.local dist/rokit.mjs check",
+    "live:smoke": "vp pack && node --env-file-if-exists=.env --env-file-if-exists=.env.local dist/rokit.mjs check",
     "live:probe": "scripts/live-probe.sh",
-    "prepack": "vp pack src/index.ts src/rokit.ts --dts",
+    "prepack": "vp pack",
+    "prepare": "vp config --no-agent",
     "skills:lint": "skillcheck lint",
-    "smoke": "vp pack src/index.ts src/rokit.ts --dts && node dist/rokit.mjs --version && node dist/rokit.mjs --help >/dev/null",
-    "test": "vp pack src/index.ts src/rokit.ts --dts && vp test run",
-    "verify": "effect-tsgo vp check . && skillcheck lint && vp pack src/index.ts src/rokit.ts --dts && node dist/rokit.mjs --version && node dist/rokit.mjs --help >/dev/null && vp test run --coverage && npm pack --dry-run"
+    "smoke": "vp pack && node dist/rokit.mjs --version && node dist/rokit.mjs --help >/dev/null",
+    "test": "vp pack && vp test run",
+    "verify": "effect-tsgo vp check && skillcheck lint && vp pack && node dist/rokit.mjs --version && node dist/rokit.mjs --help >/dev/null && vp test run --coverage && npm pack --dry-run"
   },
   "dependencies": {
     "@effect/platform-node": "4.2.2",
@@ -73,7 +75,6 @@
     "@vitest/coverage-v8": "catalog:",
     "jpeg-js": "0.4.4",
     "typescript": "^7.0.2",
-    "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
