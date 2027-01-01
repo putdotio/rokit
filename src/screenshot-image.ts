@@ -2,6 +2,7 @@ import { crc32, inflateSync } from "node:zlib";
 import { decode } from "jpeg-js";
 import { PNG } from "pngjs";
 
+// SAFETY: allow DCI 4K as well as Roku's UHD output without allocating for arbitrary dimensions.
 const maxPixels = 4096 * 2160;
 export const maxScreenshotBytes = 64 * 1024 * 1024;
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);

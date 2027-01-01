@@ -29,6 +29,7 @@ export const normalizeInstallSuccessMessage = (message: string): string =>
     ? "Identical to previous version -- not replacing"
     : "Successful deploy";
 
+// SAFETY: newer Roku devices report "no plugin installed"; older ones (e.g. Roku Stick 3500X) fail a delete/replace of an empty slot with "No such file or directory". Both mean an empty slot, keeping delete idempotent and letting Replace fall back to Install.
 export const isEmptyDeveloperSlotMessage = (message: string): boolean =>
   /no plugin installed/i.test(message) || /no such file or directory/i.test(message);
 
