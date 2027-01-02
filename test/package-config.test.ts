@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 
 type PackageConfig = {
@@ -25,7 +25,9 @@ describe("package config", () => {
     const packageConfig = readPackageConfig();
 
     expect(packageConfig.files).toEqual(
-      expect.arrayContaining(["AGENTS.md", "docs", "examples", "README.md"]),
+      expect.arrayContaining(["AGENTS.md", "assets", "docs", "examples", "README.md"]),
     );
+    expect(readFileSync("README.md", "utf8")).toContain('src="assets/icon.png"');
+    expect(existsSync("assets/icon.png")).toBe(true);
   });
 });
